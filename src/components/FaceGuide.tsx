@@ -5,24 +5,33 @@ import type { FaceStatusType } from '../types';
 
 interface FaceGuideProps {
   status: FaceStatusType;
+  compact?: boolean;
 }
 
-export const FaceGuide: React.FC<FaceGuideProps> = React.memo(({ status }) => {
-  const borderColor =
-    status === 'faceDetected'
-      ? appColors.success
-      : status === 'faceNotCentered' || status === 'lowLight'
-        ? appColors.warning
-        : status === 'detectionUnavailable'
-          ? appColors.danger
-          : 'rgba(248, 250, 252, 0.45)';
+export const FaceGuide: React.FC<FaceGuideProps> = React.memo(
+  ({ status, compact = false }) => {
+    const borderColor =
+      status === 'faceDetected'
+        ? appColors.success
+        : status === 'faceNotCentered' || status === 'lowLight'
+          ? appColors.warning
+          : status === 'detectionUnavailable'
+            ? appColors.danger
+            : 'rgba(248, 250, 252, 0.45)';
 
-  return (
-    <View pointerEvents="none" style={styles.overlay}>
-      <View style={[styles.oval, { borderColor }]} />
-    </View>
-  );
-});
+    return (
+      <View pointerEvents="none" style={styles.overlay}>
+        <View
+          style={[
+            styles.oval,
+            compact && styles.compactOval,
+            { borderColor },
+          ]}
+        />
+      </View>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   overlay: {
@@ -40,5 +49,10 @@ const styles = StyleSheet.create({
     borderRadius: 145,
     borderWidth: 2.5,
     borderStyle: 'dashed',
+  },
+  compactOval: {
+    width: 156,
+    height: 204,
+    borderRadius: 102,
   },
 });

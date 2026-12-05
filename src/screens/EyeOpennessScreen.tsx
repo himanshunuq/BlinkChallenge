@@ -1,7 +1,7 @@
 import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlinkCamera } from '../components/BlinkCamera';
 import { EyeMeasurementCard } from '../components/EyeMeasurementCard';
@@ -86,115 +86,123 @@ export const EyeOpennessScreen: React.FC<Props> = ({ navigation }) => {
         />
       </View>
 
-      <View style={styles.previewWrapper}>
-        {hasPermission ? (
-          <>
-            <BlinkCamera
-              cameraFacing="front"
-              isActive={isFocused && eye.isAppActive && hasPermission}
-              countingEnabled={false}
-              analysisMode="eyeOpenness"
-              eyeCalibrationSignal={eye.calibrationSignal}
-              onFaceStatusChange={eye.handleFaceStatusChange}
-              onCameraError={eye.handleCameraError}
-              onEyeMeasurement={eye.handleEyeMeasurement}
-            />
-            <FaceGuide status={eye.faceStatus} />
-            <View style={styles.statusOverlay}>
-              <StatusIndicator
-                status={eye.faceStatus}
-                message={eye.faceMessage}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.previewWrapper}>
+          {hasPermission ? (
+            <>
+              <BlinkCamera
+                cameraFacing="front"
+                isActive={isFocused && eye.isAppActive && hasPermission}
+                countingEnabled={false}
+                analysisMode="eyeOpenness"
+                eyeCalibrationSignal={eye.calibrationSignal}
+                onFaceStatusChange={eye.handleFaceStatusChange}
+                onCameraError={eye.handleCameraError}
+                onEyeMeasurement={eye.handleEyeMeasurement}
+              />
+              <FaceGuide status={eye.faceStatus} compact />
+              <View style={styles.statusOverlay}>
+                <StatusIndicator
+                  status={eye.faceStatus}
+                  message={eye.faceMessage}
+                />
+              </View>
+              {eye.errorMessage ? (
+                <View style={styles.errorBanner}>
+                  <Text style={styles.errorText}>{eye.errorMessage}</Text>
+                </View>
+              ) : null}
+            </>
+          ) : (
+            <View style={styles.permissionCard}>
+              <Text style={styles.permissionTitle}>
+                {eye.isCheckingPermission
+                  ? 'Checking Camera Permission...'
+                  : 'Front Camera Access Required'}
+              </Text>
+              <Text style={styles.permissionBody}>
+                Eye Openness Test processes front camera frames locally on-device. No images or videos are saved or uploaded.
+              </Text>
+              {!eye.isCheckingPermission &&
+                (eye.permissionStatus === 'permanently_denied' ? (
+                  <GameButton
+                    title="Open App Settings"
+                    onPress={openAppSettings}
+                  />
+                ) : (
+                  <GameButton
+                    title="Grant Camera Access"
+                    onPress={eye.ensurePermission}
+                  />
+                ))}
+            </View>
+          )}
+        </View>
+
+        <View style={styles.guidanceCard}>
+          <View style={styles.guidanceHeader}>
+            <Text style={styles.guidanceTitle}>{prompt.title}</Text>
+            {isCalibrating ? (
+              <Text style={styles.progressText}>
+                {Math.round(eye.calibrationProgress * 100)}%
+              </Text>
+            ) : null}
+          </View>
+          <Text style={styles.guidanceBody}>{prompt.body}</Text>
+          {isCalibrating ? (
+            <View style={styles.progressTrack}>
+              <View
+                style={[
+                  styles.progressFill,
+                  { width: `${Math.round(eye.calibrationProgress * 100)}%` },
+                ]}
               />
             </View>
-            {eye.errorMessage ? (
-              <View style={styles.errorBanner}>
-                <Text style={styles.errorText}>{eye.errorMessage}</Text>
-              </View>
-            ) : null}
-          </>
-        ) : (
-          <View style={styles.permissionCard}>
-            <Text style={styles.permissionTitle}>
-              {eye.isCheckingPermission
-                ? 'Checking Camera Permission...'
-                : 'Front Camera Access Required'}
-            </Text>
-            <Text style={styles.permissionBody}>
-              Eye Openness Test processes front camera frames locally on-device. No images or videos are saved or uploaded.
-            </Text>
-            {!eye.isCheckingPermission &&
-              (eye.permissionStatus === 'permanently_denied' ? (
-                <GameButton title="Open App Settings" onPress={openAppSettings} />
-              ) : (
-                <GameButton
-                  title="Grant Camera Access"
-                  onPress={eye.ensurePermission}
-                />
-              ))}
-          </View>
-        )}
-      </View>
-
-      <View style={styles.guidanceCard}>
-        <View style={styles.guidanceHeader}>
-          <Text style={styles.guidanceTitle}>{prompt.title}</Text>
-          {isCalibrating ? (
-            <Text style={styles.progressText}>
-              {Math.round(eye.calibrationProgress * 100)}%
-            </Text>
           ) : null}
         </View>
-        <Text style={styles.guidanceBody}>{prompt.body}</Text>
-        {isCalibrating ? (
-          <View style={styles.progressTrack}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${Math.round(eye.calibrationProgress * 100)}%` },
-              ]}
+
+        <EyeMeasurementCard
+          leftOpenness={eye.leftOpenness}
+          rightOpenness={eye.rightOpenness}
+          leftEar={eye.leftEar}
+          rightEar={eye.rightEar}
+        />
+
+        <EyeSymmetryIndicator
+          difference={eye.symmetryDifference}
+          isStable={eye.isStable}
+          quality={eye.quality}
+        />
+
+        <View style={styles.actions}>
+          {isCalibrating ? (
+            <GameButton
+              title="Cancel Calibration"
+              variant="outline"
+              onPress={eye.resetCalibration}
+              style={styles.flexBtn}
             />
-          </View>
-        ) : null}
-      </View>
+          ) : (
+            <GameButton
+              title={
+                eye.calibrationStage === 'failed'
+                  ? 'Repeat Guided Calibration'
+                  : 'Start Guided Calibration'
+              }
+              disabled={!hasPermission}
+              onPress={eye.startCalibration}
+              style={styles.flexBtn}
+            />
+          )}
+        </View>
 
-      <EyeMeasurementCard
-        leftOpenness={eye.leftOpenness}
-        rightOpenness={eye.rightOpenness}
-        leftEar={eye.leftEar}
-        rightEar={eye.rightEar}
-      />
-
-      <EyeSymmetryIndicator
-        difference={eye.symmetryDifference}
-        isStable={eye.isStable}
-        quality={eye.quality}
-      />
-
-      <View style={styles.actions}>
-        {isCalibrating ? (
-          <GameButton
-            title="Cancel Calibration"
-            variant="outline"
-            onPress={eye.resetCalibration}
-            style={styles.flexBtn}
-          />
-        ) : (
-          <GameButton
-            title={
-              eye.calibrationStage === 'failed'
-                ? 'Repeat Guided Calibration'
-                : 'Start Guided Calibration'
-            }
-            disabled={!hasPermission}
-            onPress={eye.startCalibration}
-            style={styles.flexBtn}
-          />
-        )}
-      </View>
-
-      <Text style={styles.disclaimer}>
-        Camera-based wellness & self-observation estimate only, not a clinical or medical diagnosis.
-      </Text>
+        <Text style={styles.disclaimer}>
+          Camera-based wellness & self-observation estimate only, not a clinical or medical diagnosis.
+        </Text>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -203,13 +211,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: appColors.background,
-    padding: 14,
-    gap: 10,
+    paddingHorizontal: 14,
+    paddingTop: 10,
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 10,
   },
   title: {
     fontSize: 21,
@@ -221,9 +230,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 14,
   },
+  scrollContent: {
+    gap: 12,
+    paddingBottom: 24,
+  },
   previewWrapper: {
-    flex: 1,
-    minHeight: 190,
+    height: 270,
     borderRadius: 22,
     overflow: 'hidden',
     backgroundColor: appColors.surface,
