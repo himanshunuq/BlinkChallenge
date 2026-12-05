@@ -37,6 +37,7 @@ class BlinkCameraView(
     private var cameraFacing: String = "front"
     private var isActive: Boolean = false
     private var lastResetSignal: Int = 0
+    private var lastEyeCalibrationSignal: Int = 0
     private var isBound: Boolean = false
     private var isCleanedUp: Boolean = false
 
@@ -88,6 +89,32 @@ class BlinkCameraView(
         lastResetSignal = signal
         blinkEngine.reset(resetCount = true)
         analyzer.resetStatusThrottle()
+    }
+
+    fun setAnalysisMode(mode: String?) {
+        val normalized = if (mode == CameraFrameAnalyzer.MODE_EYE_OPENNESS) {
+            CameraFrameAnalyzer.MODE_EYE_OPENNESS
+        } else {
+            CameraFrameAnalyzer.MODE_BLINK
+        }
+        if (normalized == analyzer.analysisMode) return
+        analyzer.analysisMode = normalized
+        analyzer.resetStatusThrottle()
+        if (normalized == CameraFrameAnalyzer.MODE_EYE_OPENNESS) {
+            analyzer.resetEyeOpenness()
+        } else {
+            blinkEngine.reset(resetCount = true)
+        }
+    }
+
+    fun setEyeCalibrationSignal(signal: Int) {
+        if (signal == lastEyeCalibrationSignal) return
+        lastEyeCalibrationSignal = signal
+        if (signal > 0) {
+            analyzer.startEyeCalibration()
+        } else {
+            analyzer.resetEyeOpenness()
+        }
     }
 
     override fun onAttachedToWindow() {

@@ -26,14 +26,38 @@ export type CameraErrorEvent = Readonly<{
   message: string;
 }>;
 
+export type EyeMeasurementEvent = Readonly<{
+  type: string;
+  leftOpenness: CodegenTypes.Double;
+  rightOpenness: CodegenTypes.Double;
+  symmetryDifference: CodegenTypes.Double;
+  leftProbability: CodegenTypes.Double;
+  rightProbability: CodegenTypes.Double;
+  leftEar: CodegenTypes.Double;
+  rightEar: CodegenTypes.Double;
+  isStable: boolean;
+  quality: string;
+  calibrationStage: string;
+  calibrationProgress: CodegenTypes.Double;
+  naturalBaseline: CodegenTypes.Double;
+  comfortableMax: CodegenTypes.Double;
+  maxLeft: CodegenTypes.Double;
+  maxRight: CodegenTypes.Double;
+  message: string;
+  timestamp: CodegenTypes.Double;
+}>;
+
 export interface NativeBlinkCameraProps extends ViewProps {
   cameraFacing?: CodegenTypes.WithDefault<'front' | 'back', 'front'>;
   isActive?: CodegenTypes.WithDefault<boolean, false>;
   countingEnabled?: CodegenTypes.WithDefault<boolean, true>;
   resetSignal?: CodegenTypes.WithDefault<CodegenTypes.Int32, 0>;
+  analysisMode?: CodegenTypes.WithDefault<'blink' | 'eyeOpenness', 'blink'>;
+  eyeCalibrationSignal?: CodegenTypes.WithDefault<CodegenTypes.Int32, 0>;
   onBlinkDetected?: CodegenTypes.DirectEventHandler<BlinkDetectedEvent>;
   onFaceStatusChange?: CodegenTypes.DirectEventHandler<FaceStatusChangeEvent>;
   onCameraError?: CodegenTypes.DirectEventHandler<CameraErrorEvent>;
+  onEyeMeasurement?: CodegenTypes.DirectEventHandler<EyeMeasurementEvent>;
 }
 
 export default codegenNativeComponent<NativeBlinkCameraProps>(

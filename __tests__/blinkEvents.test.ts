@@ -2,6 +2,7 @@ import type { NativeSyntheticEvent } from 'react-native';
 import {
   parseBlinkDetectedEvent,
   parseCameraErrorEvent,
+  parseEyeMeasurementEvent,
   parseFaceStatusEvent,
 } from '../src/features/blink/blinkEvents';
 import {
@@ -11,6 +12,7 @@ import {
 import type {
   BlinkDetectedEvent,
   CameraErrorEvent,
+  EyeMeasurementEvent,
   FaceStatusChangeEvent,
 } from '../src/specs/BlinkCameraNativeComponent';
 
@@ -69,5 +71,38 @@ describe('Native Blink Event Parsers and Utils', () => {
     });
     expect(formatEyeProbability(0.876)).toBe('88%');
     expect(formatEyeProbability(-1)).toBe('--');
+  });
+
+  test('parses eyeMeasurement event for openness & calibration', () => {
+    const synthetic = {
+      nativeEvent: {
+        type: 'eyeMeasurementUpdated',
+        leftOpenness: 82,
+        rightOpenness: 78,
+        symmetryDifference: 4,
+        leftProbability: 0.91,
+        rightProbability: 0.86,
+        leftEar: 0.34,
+        rightEar: 0.32,
+        isStable: true,
+        quality: 'good',
+        calibrationStage: 'natural_baseline',
+        calibrationProgress: 0.5,
+        naturalBaseline: -1,
+        comfortableMax: -1,
+        maxLeft: -1,
+        maxRight: -1,
+        message: 'Face detected',
+        timestamp: 1733456789000,
+      },
+    } as NativeSyntheticEvent<EyeMeasurementEvent>;
+
+    const parsed = parseEyeMeasurementEvent(synthetic);
+    expect(parsed.type).toBe('eyeMeasurementUpdated');
+    expect(parsed.leftOpenness).toBe(82);
+    expect(parsed.rightOpenness).toBe(78);
+    expect(parsed.symmetryDifference).toBe(4);
+    expect(parsed.quality).toBe('good');
+    expect(parsed.calibrationStage).toBe('natural_baseline');
   });
 });

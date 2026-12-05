@@ -4,6 +4,8 @@ import React from 'react';
 import { appColors } from '../../constants/appColors';
 import { CalibrationScreen } from '../../screens/CalibrationScreen';
 import { CameraSetupScreen } from '../../screens/CameraSetupScreen';
+import { EyeOpennessResultScreen } from '../../screens/EyeOpennessResultScreen';
+import { EyeOpennessScreen } from '../../screens/EyeOpennessScreen';
 import { GameScreen } from '../../screens/GameScreen';
 import { HistoryScreen } from '../../screens/HistoryScreen';
 import { HomeScreen } from '../../screens/HomeScreen';
@@ -49,6 +51,11 @@ export const RootNavigator: React.FC = () => {
         <Stack.Screen name="Result" component={ResultScreen} />
         <Stack.Screen name="History" component={HistoryScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="EyeOpenness" component={EyeOpennessScreen} />
+        <Stack.Screen
+          name="EyeOpennessResult"
+          component={EyeOpennessResultScreen}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

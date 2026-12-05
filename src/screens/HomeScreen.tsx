@@ -157,6 +157,23 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           style={styles.startButton}
         />
 
+        <Pressable
+          onPress={() => navigation.navigate('EyeOpenness')}
+          style={({ pressed }) => [
+            styles.featureCard,
+            pressed && styles.featureCardPressed,
+          ]}
+        >
+          <View style={styles.featureHeader}>
+            <Text style={styles.featureBadge}>NEW FEATURE</Text>
+            <Text style={styles.featureArrow}>→</Text>
+          </View>
+          <Text style={styles.featureTitle}>Eye Openness Test</Text>
+          <Text style={styles.featureSubtitle}>
+            Measure your eye openness and compare left and right eye measurements in real time.
+          </Text>
+        </Pressable>
+
         <View style={styles.instructionsCard}>
           <Text style={styles.sectionTitle}>How to Play</Text>
           <Text style={styles.instructionLine}>
@@ -342,6 +359,44 @@ const styles = StyleSheet.create({
   },
   startButton: {
     marginTop: 4,
+  },
+  featureCard: {
+    backgroundColor: appColors.surfaceElevated,
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: appColors.secondary,
+    gap: 6,
+  },
+  featureCardPressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.99 }],
+  },
+  featureHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  featureBadge: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: appColors.secondary,
+    letterSpacing: 1.4,
+  },
+  featureArrow: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: appColors.primary,
+  },
+  featureTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: appColors.textPrimary,
+  },
+  featureSubtitle: {
+    fontSize: 13,
+    color: appColors.textSecondary,
+    lineHeight: 18,
   },
   instructionsCard: {
     backgroundColor: appColors.surface,

@@ -2,13 +2,18 @@ import type { NativeSyntheticEvent } from 'react-native';
 import type {
   BlinkDetectedEvent,
   CameraErrorEvent,
+  EyeMeasurementEvent,
   FaceStatusChangeEvent,
 } from '../../specs/BlinkCameraNativeComponent';
 import type {
   BlinkEventPayload,
   CameraErrorPayload,
+  EyeCalibrationStage,
+  EyeMeasurementEventType,
+  EyeMeasurementPayload,
   FaceStatusPayload,
   FaceStatusType,
+  MeasurementQuality,
 } from '../../types';
 
 const VALID_FACE_STATUSES: ReadonlySet<string> = new Set([
@@ -60,5 +65,62 @@ export function parseCameraErrorEvent(
     type: 'cameraError',
     code: code || 'CAMERA_ERROR',
     message: message || 'Camera error occurred.',
+  };
+}
+
+const VALID_EYE_TYPES: ReadonlySet<string> = new Set([
+  'eyeMeasurementUpdated',
+  'eyeCalibrationStarted',
+  'eyeCalibrationCompleted',
+  'eyeMeasurementUnavailable',
+  'eyeMeasurementQualityChanged',
+  'eyeMeasurementError',
+]);
+
+const VALID_STAGES: ReadonlySet<string> = new Set([
+  'idle',
+  'face_position',
+  'natural_baseline',
+  'comfortable_max',
+  'completed',
+  'failed',
+]);
+
+export function parseEyeMeasurementEvent(
+  event: NativeSyntheticEvent<EyeMeasurementEvent>,
+): EyeMeasurementPayload {
+  const n = event.nativeEvent;
+  const type: EyeMeasurementEventType = VALID_EYE_TYPES.has(n.type)
+    ? (n.type as EyeMeasurementEventType)
+    : 'eyeMeasurementUpdated';
+  const quality: MeasurementQuality =
+    n.quality === 'good' || n.quality === 'poor' ? n.quality : 'fair';
+  const calibrationStage: EyeCalibrationStage = VALID_STAGES.has(
+    n.calibrationStage,
+  )
+    ? (n.calibrationStage as EyeCalibrationStage)
+    : 'idle';
+
+  return {
+    type,
+    leftOpenness: n.leftOpenness,
+    rightOpenness: n.rightOpenness,
+    symmetryDifference: n.symmetryDifference,
+    leftProbability: n.leftProbability,
+    rightProbability: n.rightProbability,
+    leftEar: n.leftEar,
+    rightEar: n.rightEar,
+    isStable: Boolean(n.isStable),
+    quality,
+    calibrationStage,
+    calibrationProgress: Number.isFinite(n.calibrationProgress)
+      ? Math.max(0, Math.min(1, n.calibrationProgress))
+      : 0,
+    naturalBaseline: n.naturalBaseline,
+    comfortableMax: n.comfortableMax,
+    maxLeft: n.maxLeft,
+    maxRight: n.maxRight,
+    message: n.message || '',
+    timestamp: n.timestamp,
   };
 }

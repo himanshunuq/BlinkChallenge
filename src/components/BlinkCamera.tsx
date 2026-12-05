@@ -7,17 +7,21 @@ import {
 import BlinkCameraNativeComponent, {
   type BlinkDetectedEvent,
   type CameraErrorEvent,
+  type EyeMeasurementEvent,
   type FaceStatusChangeEvent,
 } from '../specs/BlinkCameraNativeComponent';
 import {
   parseBlinkDetectedEvent,
   parseCameraErrorEvent,
+  parseEyeMeasurementEvent,
   parseFaceStatusEvent,
 } from '../features/blink/blinkEvents';
 import type {
+  AnalysisMode,
   BlinkEventPayload,
   CameraErrorPayload,
   CameraFacing,
+  EyeMeasurementPayload,
   FaceStatusPayload,
 } from '../types';
 
@@ -26,10 +30,13 @@ export interface BlinkCameraProps {
   isActive: boolean;
   countingEnabled?: boolean;
   resetSignal?: number;
+  analysisMode?: AnalysisMode;
+  eyeCalibrationSignal?: number;
   style?: ViewStyle;
   onBlinkDetected?: (event: BlinkEventPayload) => void;
   onFaceStatusChange?: (event: FaceStatusPayload) => void;
   onCameraError?: (event: CameraErrorPayload) => void;
+  onEyeMeasurement?: (event: EyeMeasurementPayload) => void;
 }
 
 export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
@@ -38,10 +45,13 @@ export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
     isActive,
     countingEnabled = true,
     resetSignal = 0,
+    analysisMode = 'blink',
+    eyeCalibrationSignal = 0,
     style,
     onBlinkDetected,
     onFaceStatusChange,
     onCameraError,
+    onEyeMeasurement,
   }) => {
     const handleBlink = useCallback(
       (event: NativeSyntheticEvent<BlinkDetectedEvent>) => {
@@ -64,6 +74,13 @@ export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
       [onCameraError],
     );
 
+    const handleEyeMeasurement = useCallback(
+      (event: NativeSyntheticEvent<EyeMeasurementEvent>) => {
+        onEyeMeasurement?.(parseEyeMeasurementEvent(event));
+      },
+      [onEyeMeasurement],
+    );
+
     return (
       <BlinkCameraNativeComponent
         style={[styles.camera, style]}
@@ -71,9 +88,12 @@ export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
         isActive={isActive}
         countingEnabled={countingEnabled}
         resetSignal={resetSignal}
+        analysisMode={analysisMode}
+        eyeCalibrationSignal={eyeCalibrationSignal}
         onBlinkDetected={handleBlink}
         onFaceStatusChange={handleFaceStatus}
         onCameraError={handleCameraError}
+        onEyeMeasurement={handleEyeMeasurement}
       />
     );
   },

@@ -1,6 +1,7 @@
 package com.blinkchallenge.events
 
 import android.view.View
+import com.blinkchallenge.eyeopenness.EyeMeasurementNativeEvent
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.WritableMap
@@ -111,6 +112,52 @@ class BlinkEventEmitter(private val view: View) {
         }
     }
 
+    fun emitEyeMeasurement(
+        type: String,
+        leftOpenness: Float = -1f,
+        rightOpenness: Float = -1f,
+        symmetryDifference: Float = 0f,
+        leftProbability: Float? = null,
+        rightProbability: Float? = null,
+        leftEar: Float? = null,
+        rightEar: Float? = null,
+        isStable: Boolean = false,
+        quality: String = "fair",
+        calibrationStage: String = "idle",
+        calibrationProgress: Float = 0f,
+        naturalBaseline: Float = -1f,
+        comfortableMax: Float = -1f,
+        maxLeft: Float = -1f,
+        maxRight: Float = -1f,
+        message: String = "",
+        timestampMs: Long = System.currentTimeMillis()
+    ) {
+        dispatch { surfaceId, reactTag ->
+            EyeMeasurementNativeEvent(
+                surfaceId = surfaceId,
+                viewTag = reactTag,
+                type = type,
+                leftOpenness = leftOpenness.toDouble(),
+                rightOpenness = rightOpenness.toDouble(),
+                symmetryDifference = symmetryDifference.toDouble(),
+                leftProbability = (leftProbability ?: -1f).toDouble(),
+                rightProbability = (rightProbability ?: -1f).toDouble(),
+                leftEar = (leftEar ?: -1f).toDouble(),
+                rightEar = (rightEar ?: -1f).toDouble(),
+                isStable = isStable,
+                quality = quality,
+                calibrationStage = calibrationStage,
+                calibrationProgress = calibrationProgress.toDouble(),
+                naturalBaseline = naturalBaseline.toDouble(),
+                comfortableMax = comfortableMax.toDouble(),
+                maxLeft = maxLeft.toDouble(),
+                maxRight = maxRight.toDouble(),
+                message = message,
+                timestamp = timestampMs.toDouble()
+            )
+        }
+    }
+
     private fun dispatch(factory: (surfaceId: Int, reactTag: Int) -> Event<*>) {
         val reactContext = view.context as? ReactContext ?: return
         val reactTag = view.id
@@ -124,5 +171,6 @@ class BlinkEventEmitter(private val view: View) {
         const val EVENT_BLINK_DETECTED = "topBlinkDetected"
         const val EVENT_FACE_STATUS_CHANGE = "topFaceStatusChange"
         const val EVENT_CAMERA_ERROR = "topCameraError"
+        const val EVENT_EYE_MEASUREMENT = EyeMeasurementNativeEvent.EVENT_NAME
     }
 }

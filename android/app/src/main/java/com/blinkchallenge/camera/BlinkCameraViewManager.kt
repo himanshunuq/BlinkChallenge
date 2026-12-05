@@ -52,11 +52,22 @@ class BlinkCameraViewManager :
         view.setResetSignal(value)
     }
 
+    @ReactProp(name = "analysisMode")
+    override fun setAnalysisMode(view: BlinkCameraView, value: String?) {
+        view.setAnalysisMode(value)
+    }
+
+    @ReactProp(name = "eyeCalibrationSignal", defaultInt = 0)
+    override fun setEyeCalibrationSignal(view: BlinkCameraView, value: Int) {
+        view.setEyeCalibrationSignal(value)
+    }
+
     override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> {
         return mutableMapOf(
             BlinkEventEmitter.EVENT_BLINK_DETECTED to mutableMapOf("registrationName" to "onBlinkDetected"),
             BlinkEventEmitter.EVENT_FACE_STATUS_CHANGE to mutableMapOf("registrationName" to "onFaceStatusChange"),
-            BlinkEventEmitter.EVENT_CAMERA_ERROR to mutableMapOf("registrationName" to "onCameraError")
+            BlinkEventEmitter.EVENT_CAMERA_ERROR to mutableMapOf("registrationName" to "onCameraError"),
+            BlinkEventEmitter.EVENT_EYE_MEASUREMENT to mutableMapOf("registrationName" to "onEyeMeasurement")
         )
     }
 

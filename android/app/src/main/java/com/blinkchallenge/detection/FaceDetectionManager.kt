@@ -29,15 +29,28 @@ class FaceDetectionManager(
         .setMinFaceSize(0.15f)
         .build()
 
+    private val contourDetectorOptions: FaceDetectorOptions by lazy {
+        FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+            .setContourMode(FaceDetectorOptions.CONTOUR_MODE_ALL)
+            .enableTracking()
+            .setMinFaceSize(0.15f)
+            .build()
+    }
+
     private val detector: FaceDetector = FaceDetection.getClient(detectorOptions)
+    private val contourDetector: FaceDetector by lazy { FaceDetection.getClient(contourDetectorOptions) }
 
     fun process(
         image: InputImage,
+        useContours: Boolean = false,
         onSuccess: (List<Face>) -> Unit,
         onFailure: (Exception) -> Unit,
         onComplete: () -> Unit
     ) {
-        detector.process(image)
+        val activeDetector = if (useContours) contourDetector else detector
+        activeDetector.process(image)
             .addOnSuccessListener(onSuccess)
             .addOnFailureListener(onFailure)
             .addOnCompleteListener { onComplete() }
@@ -92,6 +105,11 @@ class FaceDetectionManager(
     fun close() {
         try {
             detector.close()
+        } catch (_: Exception) {
+            // Safe cleanup on shutdown
+        }
+        try {
+            contourDetector.close()
         } catch (_: Exception) {
             // Safe cleanup on shutdown
         }

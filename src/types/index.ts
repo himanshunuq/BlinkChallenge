@@ -58,6 +58,59 @@ export interface GameSession {
   completionStatus: GameCompletionStatus;
 }
 
+export type AnalysisMode = 'blink' | 'eyeOpenness';
+
+export type EyeCalibrationStage =
+  | 'idle'
+  | 'face_position'
+  | 'natural_baseline'
+  | 'comfortable_max'
+  | 'completed'
+  | 'failed';
+
+export type MeasurementQuality = 'good' | 'fair' | 'poor';
+
+export type EyeMeasurementEventType =
+  | 'eyeMeasurementUpdated'
+  | 'eyeCalibrationStarted'
+  | 'eyeCalibrationCompleted'
+  | 'eyeMeasurementUnavailable'
+  | 'eyeMeasurementQualityChanged'
+  | 'eyeMeasurementError';
+
+export interface EyeMeasurementPayload {
+  type: EyeMeasurementEventType;
+  leftOpenness: number;
+  rightOpenness: number;
+  symmetryDifference: number;
+  leftProbability: number;
+  rightProbability: number;
+  leftEar: number;
+  rightEar: number;
+  isStable: boolean;
+  quality: MeasurementQuality;
+  calibrationStage: EyeCalibrationStage;
+  calibrationProgress: number;
+  naturalBaseline: number;
+  comfortableMax: number;
+  maxLeft: number;
+  maxRight: number;
+  message: string;
+  timestamp: number;
+}
+
+export interface EyeOpennessResultSummary {
+  leftOpenness: number;
+  rightOpenness: number;
+  naturalBaseline: number;
+  comfortableMax: number;
+  symmetryDifference: number;
+  quality: MeasurementQuality;
+  leftEar: number;
+  rightEar: number;
+  date: string;
+}
+
 export type RootStackParamList = {
   Splash: undefined;
   Home: undefined;
@@ -71,4 +124,8 @@ export type RootStackParamList = {
   };
   History: undefined;
   Settings: undefined;
+  EyeOpenness: undefined;
+  EyeOpennessResult: {
+    summary: EyeOpennessResultSummary;
+  };
 };
