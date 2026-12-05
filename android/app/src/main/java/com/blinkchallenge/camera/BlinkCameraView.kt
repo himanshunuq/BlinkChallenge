@@ -38,6 +38,7 @@ class BlinkCameraView(
     private var isActive: Boolean = false
     private var lastResetSignal: Int = 0
     private var lastEyeCalibrationSignal: Int = 0
+    private var lastCaptureSignal: Int = 0
     private var isBound: Boolean = false
     private var isCleanedUp: Boolean = false
 
@@ -92,18 +93,24 @@ class BlinkCameraView(
     }
 
     fun setAnalysisMode(mode: String?) {
-        val normalized = if (mode == CameraFrameAnalyzer.MODE_EYE_OPENNESS) {
-            CameraFrameAnalyzer.MODE_EYE_OPENNESS
-        } else {
-            CameraFrameAnalyzer.MODE_BLINK
+        val normalized = when (mode) {
+            CameraFrameAnalyzer.MODE_EYE_OPENNESS -> CameraFrameAnalyzer.MODE_EYE_OPENNESS
+            CameraFrameAnalyzer.MODE_EYE_SHAPE -> CameraFrameAnalyzer.MODE_EYE_SHAPE
+            else -> CameraFrameAnalyzer.MODE_BLINK
         }
         if (normalized == analyzer.analysisMode) return
+        val captureChanged =
+            (normalized == CameraFrameAnalyzer.MODE_EYE_SHAPE) !=
+                (analyzer.analysisMode == CameraFrameAnalyzer.MODE_EYE_SHAPE)
         analyzer.analysisMode = normalized
         analyzer.resetStatusThrottle()
         if (normalized == CameraFrameAnalyzer.MODE_EYE_OPENNESS) {
             analyzer.resetEyeOpenness()
         } else {
             blinkEngine.reset(resetCount = true)
+        }
+        if (captureChanged && isActive && isAttachedToWindow) {
+            rebindCamera()
         }
     }
 
@@ -114,6 +121,17 @@ class BlinkCameraView(
             analyzer.startEyeCalibration()
         } else {
             analyzer.resetEyeOpenness()
+        }
+    }
+
+    fun setCaptureSignal(signal: Int) {
+        if (signal == lastCaptureSignal) return
+        lastCaptureSignal = signal
+        if (signal > 0 && isActive && isAttachedToWindow) {
+            cameraController.capturePhoto(
+                onCaptured = { uri -> eventEmitter.emitEyeShapeCaptured(uri) },
+                onError = { msg -> eventEmitter.emitCameraError("CAPTURE_FAILED", msg) }
+            )
         }
     }
 
@@ -157,7 +175,8 @@ class BlinkCameraView(
     private fun rebindCamera() {
         if (isCleanedUp || !isActive) return
         isBound = true
-        cameraController.bind(previewView, cameraFacing, analyzer)
+        val enableCapture = analyzer.analysisMode == CameraFrameAnalyzer.MODE_EYE_SHAPE
+        cameraController.bind(previewView, cameraFacing, analyzer, enableCapture)
         post(layoutRunnable)
     }
 

@@ -8,12 +8,14 @@ import BlinkCameraNativeComponent, {
   type BlinkDetectedEvent,
   type CameraErrorEvent,
   type EyeMeasurementEvent,
+  type EyeShapeCapturedEvent,
   type FaceStatusChangeEvent,
 } from '../specs/BlinkCameraNativeComponent';
 import {
   parseBlinkDetectedEvent,
   parseCameraErrorEvent,
   parseEyeMeasurementEvent,
+  parseEyeShapeCapturedEvent,
   parseFaceStatusEvent,
 } from '../features/blink/blinkEvents';
 import type {
@@ -22,6 +24,7 @@ import type {
   CameraErrorPayload,
   CameraFacing,
   EyeMeasurementPayload,
+  EyeShapeCapturedPayload,
   FaceStatusPayload,
 } from '../types';
 
@@ -32,11 +35,13 @@ export interface BlinkCameraProps {
   resetSignal?: number;
   analysisMode?: AnalysisMode;
   eyeCalibrationSignal?: number;
+  captureSignal?: number;
   style?: ViewStyle;
   onBlinkDetected?: (event: BlinkEventPayload) => void;
   onFaceStatusChange?: (event: FaceStatusPayload) => void;
   onCameraError?: (event: CameraErrorPayload) => void;
   onEyeMeasurement?: (event: EyeMeasurementPayload) => void;
+  onEyeShapeCaptured?: (event: EyeShapeCapturedPayload) => void;
 }
 
 export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
@@ -47,11 +52,13 @@ export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
     resetSignal = 0,
     analysisMode = 'blink',
     eyeCalibrationSignal = 0,
+    captureSignal = 0,
     style,
     onBlinkDetected,
     onFaceStatusChange,
     onCameraError,
     onEyeMeasurement,
+    onEyeShapeCaptured,
   }) => {
     const handleBlink = useCallback(
       (event: NativeSyntheticEvent<BlinkDetectedEvent>) => {
@@ -81,6 +88,13 @@ export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
       [onEyeMeasurement],
     );
 
+    const handleEyeShapeCaptured = useCallback(
+      (event: NativeSyntheticEvent<EyeShapeCapturedEvent>) => {
+        onEyeShapeCaptured?.(parseEyeShapeCapturedEvent(event));
+      },
+      [onEyeShapeCaptured],
+    );
+
     return (
       <BlinkCameraNativeComponent
         style={[styles.camera, style]}
@@ -90,10 +104,12 @@ export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
         resetSignal={resetSignal}
         analysisMode={analysisMode}
         eyeCalibrationSignal={eyeCalibrationSignal}
+        captureSignal={captureSignal}
         onBlinkDetected={handleBlink}
         onFaceStatusChange={handleFaceStatus}
         onCameraError={handleCameraError}
         onEyeMeasurement={handleEyeMeasurement}
+        onEyeShapeCaptured={handleEyeShapeCaptured}
       />
     );
   },

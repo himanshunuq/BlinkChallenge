@@ -1,6 +1,7 @@
 package com.blinkchallenge
 
 import com.blinkchallenge.camera.BlinkCameraViewManager
+import com.blinkchallenge.eyeshape.EyeShapeModule
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
@@ -16,6 +17,7 @@ class BlinkChallengePackage : BaseReactPackage() {
     override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? {
         return when (name) {
             FeedbackModule.NAME -> FeedbackModule(reactContext)
+            EyeShapeModule.NAME -> EyeShapeModule(reactContext)
             else -> null
         }
     }
@@ -26,6 +28,14 @@ class BlinkChallengePackage : BaseReactPackage() {
                 FeedbackModule.NAME to ReactModuleInfo(
                     FeedbackModule.NAME,
                     FeedbackModule::class.java.name,
+                    false,
+                    false,
+                    false,
+                    false
+                ),
+                EyeShapeModule.NAME to ReactModuleInfo(
+                    EyeShapeModule.NAME,
+                    EyeShapeModule::class.java.name,
                     false,
                     false,
                     false,

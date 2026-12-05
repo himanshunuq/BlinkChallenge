@@ -455,6 +455,7 @@ class CameraFrameAnalyzer(
     companion object {
         const val MODE_BLINK = "blink"
         const val MODE_EYE_OPENNESS = "eyeOpenness"
+        const val MODE_EYE_SHAPE = "eyeShape"
         private const val STATUS_HEARTBEAT_MS = 200L
         private const val EYE_HEARTBEAT_MS = 120L
     }

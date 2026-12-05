@@ -10,6 +10,8 @@ import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraState
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
@@ -20,6 +22,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.blinkchallenge.events.BlinkEventEmitter
 import com.facebook.react.bridge.ReactContext
+import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -34,6 +37,7 @@ class CameraController(
     private val analysisExecutor: ExecutorService = Executors.newSingleThreadExecutor()
     private var cameraProvider: ProcessCameraProvider? = null
     private var boundCamera: Camera? = null
+    private var imageCapture: ImageCapture? = null
     private var isShutDown = false
 
     private val cameraStateObserver = Observer<CameraState> { state ->
@@ -55,7 +59,8 @@ class CameraController(
     fun bind(
         previewView: PreviewView,
         cameraFacing: String,
-        analyzer: CameraFrameAnalyzer
+        analyzer: CameraFrameAnalyzer,
+        enableCapture: Boolean = false
     ) {
         if (isShutDown) return
 
@@ -143,12 +148,32 @@ class CameraController(
                 clearCameraStateObserver()
                 provider.unbindAll()
 
-                val camera = provider.bindToLifecycle(
-                    lifecycleOwner,
-                    selector,
-                    preview,
-                    imageAnalysis
-                )
+                val captureUseCase = if (enableCapture) {
+                    ImageCapture.Builder()
+                        .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                        .setTargetRotation(targetRotation)
+                        .build()
+                } else {
+                    null
+                }
+                imageCapture = captureUseCase
+
+                val camera = if (captureUseCase != null) {
+                    provider.bindToLifecycle(
+                        lifecycleOwner,
+                        selector,
+                        preview,
+                        imageAnalysis,
+                        captureUseCase
+                    )
+                } else {
+                    provider.bindToLifecycle(
+                        lifecycleOwner,
+                        selector,
+                        preview,
+                        imageAnalysis
+                    )
+                }
                 boundCamera = camera
                 camera.cameraInfo.cameraState.observe(lifecycleOwner, cameraStateObserver)
 
@@ -167,11 +192,38 @@ class CameraController(
         }, ContextCompat.getMainExecutor(context))
     }
 
+    fun capturePhoto(
+        onCaptured: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val capture = imageCapture
+        if (capture == null) {
+            onError("Camera capture is not ready.")
+            return
+        }
+        val outputFile = File(context.cacheDir, "eye_shape_capture_${System.currentTimeMillis()}.jpg")
+        val outputOptions = ImageCapture.OutputFileOptions.Builder(outputFile).build()
+        capture.takePicture(
+            outputOptions,
+            analysisExecutor,
+            object : ImageCapture.OnImageSavedCallback {
+                override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
+                    onCaptured("file://${outputFile.absolutePath}")
+                }
+
+                override fun onError(exception: ImageCaptureException) {
+                    onError(exception.localizedMessage ?: "Failed to capture image.")
+                }
+            }
+        )
+    }
+
     fun unbind() {
         try {
             clearCameraStateObserver()
             cameraProvider?.unbindAll()
             boundCamera = null
+            imageCapture = null
         } catch (_: Exception) {
             // Safe unbind
         }

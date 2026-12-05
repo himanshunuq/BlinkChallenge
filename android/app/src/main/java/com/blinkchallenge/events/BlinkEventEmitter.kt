@@ -73,6 +73,25 @@ private class CameraErrorNativeEvent(
     }
 }
 
+private class EyeShapeCapturedNativeEvent(
+    surfaceId: Int,
+    viewTag: Int,
+    private val uri: String,
+    private val timestamp: Double
+) : Event<EyeShapeCapturedNativeEvent>(surfaceId, viewTag) {
+    override fun getEventName(): String = EVENT_NAME
+
+    override fun getEventData(): WritableMap = Arguments.createMap().apply {
+        putString("type", "eyeShapeCaptured")
+        putString("uri", uri)
+        putDouble("timestamp", timestamp)
+    }
+
+    companion object {
+        const val EVENT_NAME = "topEyeShapeCaptured"
+    }
+}
+
 /**
  * Dispatches structured native camera and blink events to the Fabric UI EventDispatcher.
  */
@@ -109,6 +128,12 @@ class BlinkEventEmitter(private val view: View) {
     fun emitCameraError(code: String, message: String) {
         dispatch { surfaceId, reactTag ->
             CameraErrorNativeEvent(surfaceId, reactTag, code, message)
+        }
+    }
+
+    fun emitEyeShapeCaptured(uri: String, timestampMs: Long = System.currentTimeMillis()) {
+        dispatch { surfaceId, reactTag ->
+            EyeShapeCapturedNativeEvent(surfaceId, reactTag, uri, timestampMs.toDouble())
         }
     }
 
@@ -172,5 +197,6 @@ class BlinkEventEmitter(private val view: View) {
         const val EVENT_FACE_STATUS_CHANGE = "topFaceStatusChange"
         const val EVENT_CAMERA_ERROR = "topCameraError"
         const val EVENT_EYE_MEASUREMENT = EyeMeasurementNativeEvent.EVENT_NAME
+        const val EVENT_EYE_SHAPE_CAPTURED = EyeShapeCapturedNativeEvent.EVENT_NAME
     }
 }

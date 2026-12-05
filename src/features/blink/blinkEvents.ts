@@ -3,6 +3,7 @@ import type {
   BlinkDetectedEvent,
   CameraErrorEvent,
   EyeMeasurementEvent,
+  EyeShapeCapturedEvent,
   FaceStatusChangeEvent,
 } from '../../specs/BlinkCameraNativeComponent';
 import type {
@@ -11,6 +12,7 @@ import type {
   EyeCalibrationStage,
   EyeMeasurementEventType,
   EyeMeasurementPayload,
+  EyeShapeCapturedPayload,
   FaceStatusPayload,
   FaceStatusType,
   MeasurementQuality,
@@ -122,5 +124,16 @@ export function parseEyeMeasurementEvent(
     maxRight: n.maxRight,
     message: n.message || '',
     timestamp: n.timestamp,
+  };
+}
+
+export function parseEyeShapeCapturedEvent(
+  event: NativeSyntheticEvent<EyeShapeCapturedEvent>,
+): EyeShapeCapturedPayload {
+  const { uri, timestamp } = event.nativeEvent;
+  return {
+    type: 'eyeShapeCaptured',
+    uri: uri || '',
+    timestamp,
   };
 }

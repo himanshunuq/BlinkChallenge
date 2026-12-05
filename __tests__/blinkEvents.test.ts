@@ -3,8 +3,10 @@ import {
   parseBlinkDetectedEvent,
   parseCameraErrorEvent,
   parseEyeMeasurementEvent,
+  parseEyeShapeCapturedEvent,
   parseFaceStatusEvent,
 } from '../src/features/blink/blinkEvents';
+import { EYE_SHAPE_CATALOG } from '../src/features/eyeshape/eyeShapeCatalog';
 import {
   formatEyeProbability,
   getFaceStatusInfo,
@@ -13,6 +15,7 @@ import type {
   BlinkDetectedEvent,
   CameraErrorEvent,
   EyeMeasurementEvent,
+  EyeShapeCapturedEvent,
   FaceStatusChangeEvent,
 } from '../src/specs/BlinkCameraNativeComponent';
 
@@ -104,5 +107,22 @@ describe('Native Blink Event Parsers and Utils', () => {
     expect(parsed.symmetryDifference).toBe(4);
     expect(parsed.quality).toBe('good');
     expect(parsed.calibrationStage).toBe('natural_baseline');
+  });
+
+  test('parses eyeShapeCaptured event and validates 8-category catalog', () => {
+    const synthetic = {
+      nativeEvent: {
+        type: 'eyeShapeCaptured',
+        uri: 'file:///cache/eye_shape_1.jpg',
+        timestamp: 1733456789000,
+      },
+    } as NativeSyntheticEvent<EyeShapeCapturedEvent>;
+
+    expect(parseEyeShapeCapturedEvent(synthetic)).toEqual({
+      type: 'eyeShapeCaptured',
+      uri: 'file:///cache/eye_shape_1.jpg',
+      timestamp: 1733456789000,
+    });
+    expect(EYE_SHAPE_CATALOG.length).toBe(8);
   });
 });

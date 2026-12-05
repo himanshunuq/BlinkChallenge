@@ -62,12 +62,18 @@ class BlinkCameraViewManager :
         view.setEyeCalibrationSignal(value)
     }
 
+    @ReactProp(name = "captureSignal", defaultInt = 0)
+    override fun setCaptureSignal(view: BlinkCameraView, value: Int) {
+        view.setCaptureSignal(value)
+    }
+
     override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> {
         return mutableMapOf(
             BlinkEventEmitter.EVENT_BLINK_DETECTED to mutableMapOf("registrationName" to "onBlinkDetected"),
             BlinkEventEmitter.EVENT_FACE_STATUS_CHANGE to mutableMapOf("registrationName" to "onFaceStatusChange"),
             BlinkEventEmitter.EVENT_CAMERA_ERROR to mutableMapOf("registrationName" to "onCameraError"),
-            BlinkEventEmitter.EVENT_EYE_MEASUREMENT to mutableMapOf("registrationName" to "onEyeMeasurement")
+            BlinkEventEmitter.EVENT_EYE_MEASUREMENT to mutableMapOf("registrationName" to "onEyeMeasurement"),
+            BlinkEventEmitter.EVENT_EYE_SHAPE_CAPTURED to mutableMapOf("registrationName" to "onEyeShapeCaptured")
         )
     }
 

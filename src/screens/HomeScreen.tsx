@@ -165,12 +165,29 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           ]}
         >
           <View style={styles.featureHeader}>
-            <Text style={styles.featureBadge}>NEW FEATURE</Text>
+            <Text style={styles.featureBadge}>LIVE MEASUREMENT</Text>
             <Text style={styles.featureArrow}>→</Text>
           </View>
           <Text style={styles.featureTitle}>Eye Openness Test</Text>
           <Text style={styles.featureSubtitle}>
             Measure your eye openness and compare left and right eye measurements in real time.
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => navigation.navigate('EyeShapeCapture')}
+          style={({ pressed }) => [
+            styles.featureCard,
+            pressed && styles.featureCardPressed,
+          ]}
+        >
+          <View style={styles.featureHeader}>
+            <Text style={styles.featureBadge}>ON-DEVICE GEOMETRY</Text>
+            <Text style={styles.featureArrow}>→</Text>
+          </View>
+          <Text style={styles.featureTitle}>AI Eye Shape Analyzer</Text>
+          <Text style={styles.featureSubtitle}>
+            Capture a neutral front-facing photo to analyze observable eye shape traits and explore all 8 eye categories.
           </Text>
         </Pressable>
 

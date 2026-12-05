@@ -6,6 +6,8 @@ import { CalibrationScreen } from '../../screens/CalibrationScreen';
 import { CameraSetupScreen } from '../../screens/CameraSetupScreen';
 import { EyeOpennessResultScreen } from '../../screens/EyeOpennessResultScreen';
 import { EyeOpennessScreen } from '../../screens/EyeOpennessScreen';
+import { EyeShapeCaptureScreen } from '../../screens/EyeShapeCaptureScreen';
+import { EyeShapeResultScreen } from '../../screens/EyeShapeResultScreen';
 import { GameScreen } from '../../screens/GameScreen';
 import { HistoryScreen } from '../../screens/HistoryScreen';
 import { HomeScreen } from '../../screens/HomeScreen';
@@ -55,6 +57,14 @@ export const RootNavigator: React.FC = () => {
         <Stack.Screen
           name="EyeOpennessResult"
           component={EyeOpennessResultScreen}
+        />
+        <Stack.Screen
+          name="EyeShapeCapture"
+          component={EyeShapeCaptureScreen}
+        />
+        <Stack.Screen
+          name="EyeShapeResult"
+          component={EyeShapeResultScreen}
         />
       </Stack.Navigator>
     </NavigationContainer>

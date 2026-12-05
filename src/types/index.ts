@@ -58,7 +58,7 @@ export interface GameSession {
   completionStatus: GameCompletionStatus;
 }
 
-export type AnalysisMode = 'blink' | 'eyeOpenness';
+export type AnalysisMode = 'blink' | 'eyeOpenness' | 'eyeShape';
 
 export type EyeCalibrationStage =
   | 'idle'
@@ -111,6 +111,33 @@ export interface EyeOpennessResultSummary {
   date: string;
 }
 
+export interface EyeShapeCapturedPayload {
+  type: 'eyeShapeCaptured';
+  uri: string;
+  timestamp: number;
+}
+
+export interface EyeGeometricMetrics {
+  aspectRatio: number;
+  canthalTiltDegrees: number;
+  widthPx: number;
+  heightPx: number;
+  openProbability: number;
+}
+
+export interface EyeShapeAnalysisResult {
+  isReliable: boolean;
+  primaryShape: string;
+  secondaryCharacteristics: string[];
+  leftEyeResult: string;
+  rightEyeResult: string;
+  imageQuality: MeasurementQuality;
+  explanation: string;
+  limitationNote: string;
+  leftMetrics?: EyeGeometricMetrics;
+  rightMetrics?: EyeGeometricMetrics;
+}
+
 export type RootStackParamList = {
   Splash: undefined;
   Home: undefined;
@@ -127,5 +154,10 @@ export type RootStackParamList = {
   EyeOpenness: undefined;
   EyeOpennessResult: {
     summary: EyeOpennessResultSummary;
+  };
+  EyeShapeCapture: undefined;
+  EyeShapeResult: {
+    result: EyeShapeAnalysisResult;
+    tempImageUri: string;
   };
 };
