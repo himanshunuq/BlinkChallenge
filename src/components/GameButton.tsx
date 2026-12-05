@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { appColors } from '../constants/appColors';
+import { moderateScale, scale, verticalScale } from '../utils/responsive';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline';
 
@@ -62,10 +63,10 @@ export const GameButton: React.FC<GameButtonProps> = ({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
-    borderRadius: 16,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
+    minHeight: verticalScale(46),
+    borderRadius: scale(14),
+    paddingHorizontal: scale(18),
+    paddingVertical: verticalScale(12),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -93,7 +94,7 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   text: {
-    fontSize: 16,
+    fontSize: moderateScale(15, 0.35),
     fontWeight: '700',
     color: appColors.textPrimary,
     letterSpacing: 0.4,

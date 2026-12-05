@@ -24,6 +24,10 @@ describe('3D Eye Anatomy Catalog', () => {
       const part = findAnatomyPart(mesh);
       expect(part).toBeDefined();
       expect(part?.name.length).toBeGreaterThan(2);
+      expect(part?.latinName.length).toBeGreaterThan(2);
+      expect(part?.dimensions.length).toBeGreaterThan(5);
+      expect(part?.opticalRole.length).toBeGreaterThan(5);
+      expect(part?.bloodAndNerveSupply.length).toBeGreaterThan(5);
       expect(part?.shortDescription.length).toBeGreaterThan(10);
       expect(part?.functionDesc.length).toBeGreaterThan(10);
       expect(part?.location.length).toBeGreaterThan(5);
