@@ -150,24 +150,46 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           </Pressable>
         </View>
 
-        <Pressable
-          onPress={() => navigation.navigate('EyeShapeCapture')}
-          style={({ pressed }) => [
-            styles.featureCard,
-            pressed && styles.featureCardPressed,
-          ]}
-        >
-          <View style={styles.featureHeader}>
-            <Text style={[styles.featureBadge, styles.shapeBadge]}>
-              PHOTO GUIDE
+        <View style={styles.featureGridRow}>
+          <Pressable
+            onPress={() => navigation.navigate('EyeShapeCapture')}
+            style={({ pressed }) => [
+              styles.featureCardHalf,
+              pressed && styles.featureCardPressed,
+            ]}
+          >
+            <View style={styles.featureHeader}>
+              <Text style={[styles.featureBadge, styles.shapeBadge]}>
+                PHOTO GUIDE
+              </Text>
+              <Text style={styles.featureArrow}>→</Text>
+            </View>
+            <Text style={styles.featureTitle}>Eye Shape</Text>
+            <Text style={styles.featureSubtitle}>
+              Proportions, tilt & what it means.
             </Text>
-            <Text style={styles.featureArrow}>→</Text>
-          </View>
-          <Text style={styles.featureTitle}>Eye Shape Analyzer</Text>
-          <Text style={styles.featureSubtitle}>
-            Capture a neutral front-facing photo to inspect eye proportions, tilt, and what your shape indicates.
-          </Text>
-        </Pressable>
+          </Pressable>
+
+          <Pressable
+            onPress={() => navigation.navigate('EyeAnatomy3D')}
+            style={({ pressed }) => [
+              styles.featureCardHalf,
+              styles.anatomyCard,
+              pressed && styles.featureCardPressed,
+            ]}
+          >
+            <View style={styles.featureHeader}>
+              <Text style={[styles.featureBadge, styles.anatomyBadge]}>
+                3D EXPLORER
+              </Text>
+              <Text style={styles.featureArrow}>→</Text>
+            </View>
+            <Text style={styles.featureTitle}>3D Eye Anatomy</Text>
+            <Text style={styles.featureSubtitle}>
+              Rotate, dissect & learn 10 parts.
+            </Text>
+          </Pressable>
+        </View>
 
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>Blink Challenge Setup</Text>
@@ -468,6 +490,12 @@ const styles = StyleSheet.create({
   },
   shapeBadge: {
     color: appColors.accentWarm,
+  },
+  anatomyCard: {
+    borderColor: appColors.success,
+  },
+  anatomyBadge: {
+    color: appColors.success,
   },
   featureArrow: {
     fontSize: 18,

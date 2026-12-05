@@ -163,4 +163,5 @@ export type RootStackParamList = {
   Tutorial: {
     fromSettings?: boolean;
   } | undefined;
+  EyeAnatomy3D: undefined;
 };
