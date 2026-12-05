@@ -105,7 +105,7 @@ class CameraController(
                 }
 
                 val targetRotation = previewView.display?.rotation ?: Surface.ROTATION_0
-                val resolutionSelector = ResolutionSelector.Builder()
+                val previewResolutionSelector = ResolutionSelector.Builder()
                     .setResolutionStrategy(
                         ResolutionStrategy(
                             Size(640, 480),
@@ -114,8 +114,17 @@ class CameraController(
                     )
                     .build()
 
+                val analysisResolutionSelector = ResolutionSelector.Builder()
+                    .setResolutionStrategy(
+                        ResolutionStrategy(
+                            Size(480, 360),
+                            ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+                        )
+                    )
+                    .build()
+
                 val preview = Preview.Builder()
-                    .setResolutionSelector(resolutionSelector)
+                    .setResolutionSelector(previewResolutionSelector)
                     .setTargetRotation(targetRotation)
                     .build()
                     .also {
@@ -123,7 +132,7 @@ class CameraController(
                     }
 
                 val imageAnalysis = ImageAnalysis.Builder()
-                    .setResolutionSelector(resolutionSelector)
+                    .setResolutionSelector(analysisResolutionSelector)
                     .setTargetRotation(targetRotation)
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()

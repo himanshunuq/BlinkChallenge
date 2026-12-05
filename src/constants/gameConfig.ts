@@ -9,7 +9,7 @@ export const GAME_CONFIG = {
   maxCustomDurationSeconds: 600,
   calibrationCountdownSeconds: 3,
   calibrationTimeoutMs: 18000,
-  timerTickIntervalMs: 100,
+  timerTickIntervalMs: 50,
   maxHistorySessions: 100,
   appVersion: '1.0.0',
 } as const;

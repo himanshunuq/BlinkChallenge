@@ -129,7 +129,7 @@ export const GameScreen: React.FC<Props> = ({ navigation }) => {
       flashOpacity.setValue(0.85);
       Animated.timing(flashOpacity, {
         toValue: 0,
-        duration: 240,
+        duration: 140,
         useNativeDriver: true,
       }).start();
     },

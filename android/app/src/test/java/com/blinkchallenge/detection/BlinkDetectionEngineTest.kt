@@ -256,4 +256,24 @@ class BlinkDetectionEngineTest {
         assertFalse(open.blinkDetected)
         assertEquals(0, engine.getTotalBlinks())
     }
+
+    @Test
+    fun `production default config tracks rapid high speed blinks accurately`() {
+        val fastEngine = BlinkDetectionEngine(BlinkConfig())
+        fastEngine.processFrame(0.90f, 0.90f, 0L)
+        fastEngine.processFrame(0.90f, 0.90f, 40L)
+
+        // Rapid blink 1 (~30ms closure)
+        fastEngine.processFrame(0.20f, 0.22f, 60L)
+        val b1 = fastEngine.processFrame(0.88f, 0.86f, 95L)
+        assertTrue(b1.blinkDetected)
+        assertEquals(1, b1.totalBlinks)
+
+        // Brief open >= 30ms then rapid blink 2
+        fastEngine.processFrame(0.88f, 0.90f, 130L)
+        fastEngine.processFrame(0.18f, 0.20f, 150L)
+        val b2 = fastEngine.processFrame(0.85f, 0.87f, 185L)
+        assertTrue(b2.blinkDetected)
+        assertEquals(2, b2.totalBlinks)
+    }
 }

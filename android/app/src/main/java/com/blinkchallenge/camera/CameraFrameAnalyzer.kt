@@ -214,6 +214,6 @@ class CameraFrameAnalyzer(
     }
 
     companion object {
-        private const val STATUS_HEARTBEAT_MS = 350L
+        private const val STATUS_HEARTBEAT_MS = 200L
     }
 }

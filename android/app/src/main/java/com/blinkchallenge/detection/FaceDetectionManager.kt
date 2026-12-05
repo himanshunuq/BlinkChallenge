@@ -24,7 +24,7 @@ class FaceDetectionManager(
     private val detectorOptions: FaceDetectorOptions = FaceDetectorOptions.Builder()
         .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
         .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
-        .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
+        .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
         .enableTracking()
         .setMinFaceSize(0.15f)
         .build()

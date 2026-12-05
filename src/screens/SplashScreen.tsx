@@ -50,7 +50,7 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
         if (isMounted) {
           navigation.replace('Home');
         }
-      }, 950);
+      }, 450);
     };
 
     init();
