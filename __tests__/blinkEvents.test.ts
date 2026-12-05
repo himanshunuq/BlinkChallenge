@@ -2,6 +2,7 @@ import type { NativeSyntheticEvent } from 'react-native';
 import {
   parseBlinkDetectedEvent,
   parseCameraErrorEvent,
+  parseEyeGazeEvent,
   parseEyeMeasurementEvent,
   parseEyeShapeCapturedEvent,
   parseFaceStatusEvent,
@@ -14,6 +15,7 @@ import {
 import type {
   BlinkDetectedEvent,
   CameraErrorEvent,
+  EyeGazeEvent,
   EyeMeasurementEvent,
   EyeShapeCapturedEvent,
   FaceStatusChangeEvent,
@@ -124,5 +126,29 @@ describe('Native Blink Event Parsers and Utils', () => {
       timestamp: 1733456789000,
     });
     expect(EYE_SHAPE_CATALOG.length).toBe(8);
+  });
+
+  test('parses eyeGaze event cleanly', () => {
+    const synthetic = {
+      nativeEvent: {
+        type: 'gazeDirectionChanged',
+        direction: 'LEFT',
+        quality: 'GOOD',
+        leftEyeAvailable: true,
+        rightEyeAvailable: true,
+        normX: 0.34,
+        normY: 0.51,
+        calibrationStage: 'completed',
+        calibrationProgress: 1,
+        message: 'Face detected',
+        timestamp: 1733456789000,
+      },
+    } as NativeSyntheticEvent<EyeGazeEvent>;
+
+    const parsed = parseEyeGazeEvent(synthetic);
+    expect(parsed.direction).toBe('LEFT');
+    expect(parsed.quality).toBe('GOOD');
+    expect(parsed.leftEyeAvailable).toBe(true);
+    expect(parsed.rightEyeAvailable).toBe(true);
   });
 });

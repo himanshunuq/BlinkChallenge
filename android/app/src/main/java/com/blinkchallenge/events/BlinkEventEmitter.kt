@@ -1,6 +1,7 @@
 package com.blinkchallenge.events
 
 import android.view.View
+import com.blinkchallenge.eyegaze.EyeGazeNativeEvent
 import com.blinkchallenge.eyeopenness.EyeMeasurementNativeEvent
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactContext
@@ -137,6 +138,38 @@ class BlinkEventEmitter(private val view: View) {
         }
     }
 
+    fun emitEyeGaze(
+        type: String,
+        direction: String = "UNKNOWN",
+        quality: String = "FAIR",
+        leftEyeAvailable: Boolean = false,
+        rightEyeAvailable: Boolean = false,
+        normX: Float = 0.5f,
+        normY: Float = 0.5f,
+        calibrationStage: String = "idle",
+        calibrationProgress: Float = 0f,
+        message: String = "",
+        timestampMs: Long = System.currentTimeMillis()
+    ) {
+        dispatch { surfaceId, reactTag ->
+            EyeGazeNativeEvent(
+                surfaceId = surfaceId,
+                viewTag = reactTag,
+                type = type,
+                direction = direction,
+                quality = quality,
+                leftEyeAvailable = leftEyeAvailable,
+                rightEyeAvailable = rightEyeAvailable,
+                normX = normX.toDouble(),
+                normY = normY.toDouble(),
+                calibrationStage = calibrationStage,
+                calibrationProgress = calibrationProgress.toDouble(),
+                message = message,
+                timestamp = timestampMs.toDouble()
+            )
+        }
+    }
+
     fun emitEyeMeasurement(
         type: String,
         leftOpenness: Float = -1f,
@@ -198,5 +231,6 @@ class BlinkEventEmitter(private val view: View) {
         const val EVENT_CAMERA_ERROR = "topCameraError"
         const val EVENT_EYE_MEASUREMENT = EyeMeasurementNativeEvent.EVENT_NAME
         const val EVENT_EYE_SHAPE_CAPTURED = EyeShapeCapturedNativeEvent.EVENT_NAME
+        const val EVENT_EYE_GAZE = EyeGazeNativeEvent.EVENT_NAME
     }
 }
