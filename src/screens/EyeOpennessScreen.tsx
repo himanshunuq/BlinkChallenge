@@ -209,7 +209,69 @@ export const EyeOpennessScreen: React.FC<Props> = ({ navigation }) => {
             />
           </View>
 
-          <View style={styles.fullBottomHud}>{renderControls()}</View>
+          <View style={styles.fullBottomHud}>
+            <View style={styles.compactMetricsRow}>
+              <View style={styles.compactMetric}>
+                <Text style={styles.compactMetricLabel}>LEFT</Text>
+                <Text style={styles.compactMetricValue}>
+                  {eye.leftOpenness !== null ? Math.round(eye.leftOpenness) : '--'}
+                </Text>
+              </View>
+              <View style={styles.compactDivider} />
+              <View style={styles.compactMetric}>
+                <Text style={styles.compactMetricLabel}>RIGHT</Text>
+                <Text style={[styles.compactMetricValue, styles.rightValue]}>
+                  {eye.rightOpenness !== null ? Math.round(eye.rightOpenness) : '--'}
+                </Text>
+              </View>
+              <View style={styles.compactDivider} />
+              <View style={styles.compactMetric}>
+                <Text style={styles.compactMetricLabel}>DIFF</Text>
+                <Text style={styles.compactMetricNeutral}>
+                  {eye.symmetryDifference !== null
+                    ? `${Math.round(eye.symmetryDifference)}`
+                    : '--'}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.compactGuidanceRow}>
+              <Text style={styles.compactGuidanceText} numberOfLines={2}>
+                {prompt.title}: {prompt.body}
+              </Text>
+            </View>
+
+            {isCalibrating ? (
+              <View style={styles.progressTrack}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    { width: `${Math.round(eye.calibrationProgress * 100)}%` },
+                  ]}
+                />
+              </View>
+            ) : null}
+
+            {isCalibrating ? (
+              <GameButton
+                title="Cancel Calibration"
+                variant="outline"
+                onPress={eye.resetCalibration}
+                style={styles.smallBtn}
+              />
+            ) : (
+              <GameButton
+                title={
+                  eye.calibrationStage === 'failed'
+                    ? 'Repeat Calibration'
+                    : 'Start Guided Calibration'
+                }
+                disabled={!hasPermission}
+                onPress={eye.startCalibration}
+                style={styles.smallBtn}
+              />
+            )}
+          </View>
         </View>
       </SafeAreaView>
     );
@@ -277,11 +339,55 @@ const styles = StyleSheet.create({
     left: 12,
     right: 12,
     gap: 8,
-    backgroundColor: appColors.overlayGlass,
-    borderRadius: 20,
-    padding: 12,
+    backgroundColor: 'rgba(17, 24, 39, 0.72)',
+    borderRadius: 18,
+    padding: 10,
     borderWidth: 1,
     borderColor: appColors.surfaceBorder,
+  },
+  compactMetricsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+  },
+  compactMetric: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  compactDivider: {
+    width: 1,
+    height: 24,
+    backgroundColor: appColors.surfaceBorder,
+  },
+  compactMetricLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: appColors.textSecondary,
+    letterSpacing: 1,
+  },
+  compactMetricValue: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: appColors.primary,
+    fontVariant: ['tabular-nums'],
+  },
+  rightValue: {
+    color: appColors.secondary,
+  },
+  compactMetricNeutral: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: appColors.textPrimary,
+    fontVariant: ['tabular-nums'],
+  },
+  compactGuidanceRow: {
+    paddingHorizontal: 4,
+  },
+  compactGuidanceText: {
+    fontSize: 11,
+    color: appColors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 15,
   },
   topBar: {
     flexDirection: 'row',
