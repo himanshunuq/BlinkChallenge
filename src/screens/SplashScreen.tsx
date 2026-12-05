@@ -119,7 +119,7 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
         </Text>
 
         <View style={styles.pillRow}>
-          {['Blink Game', 'Openness', 'Eye Shape', 'Gaze'].map((item) => (
+          {['Blink Game', 'Eye Openness', 'Eye Shape'].map((item) => (
             <View key={item} style={styles.featurePill}>
               <Text style={styles.featurePillText}>{item}</Text>
             </View>

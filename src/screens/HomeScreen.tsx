@@ -208,25 +208,6 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           </Text>
         </Pressable>
 
-        <Pressable
-          onPress={() => navigation.navigate('EyeGazeCalibration')}
-          style={({ pressed }) => [
-            styles.featureCard,
-            pressed && styles.featureCardPressed,
-          ]}
-        >
-          <View style={styles.featureHeader}>
-            <Text style={[styles.featureBadge, styles.gazeBadge]}>
-              FOCUS TRACKER
-            </Text>
-            <Text style={styles.featureArrow}>→</Text>
-          </View>
-          <Text style={styles.featureTitle}>Eye Gaze Tracking</Text>
-          <Text style={styles.featureSubtitle}>
-            Track your eye direction in real time using your front camera.
-          </Text>
-        </Pressable>
-
         <View style={styles.instructionsCard}>
           <Text style={styles.sectionTitle}>How to Play</Text>
           <Text style={styles.instructionLine}>
@@ -442,9 +423,6 @@ const styles = StyleSheet.create({
   },
   shapeBadge: {
     color: appColors.accentWarm,
-  },
-  gazeBadge: {
-    color: appColors.primary,
   },
   featureArrow: {
     fontSize: 18,

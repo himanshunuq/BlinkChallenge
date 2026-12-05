@@ -4,9 +4,6 @@ import React from 'react';
 import { appColors } from '../../constants/appColors';
 import { CalibrationScreen } from '../../screens/CalibrationScreen';
 import { CameraSetupScreen } from '../../screens/CameraSetupScreen';
-import { EyeGazeCalibrationScreen } from '../../screens/EyeGazeCalibrationScreen';
-import { EyeGazeResultScreen } from '../../screens/EyeGazeResultScreen';
-import { EyeGazeScreen } from '../../screens/EyeGazeScreen';
 import { EyeOpennessResultScreen } from '../../screens/EyeOpennessResultScreen';
 import { EyeOpennessScreen } from '../../screens/EyeOpennessScreen';
 import { EyeShapeCaptureScreen } from '../../screens/EyeShapeCaptureScreen';
@@ -70,12 +67,6 @@ export const RootNavigator: React.FC = () => {
           name="EyeShapeResult"
           component={EyeShapeResultScreen}
         />
-        <Stack.Screen
-          name="EyeGazeCalibration"
-          component={EyeGazeCalibrationScreen}
-        />
-        <Stack.Screen name="EyeGaze" component={EyeGazeScreen} />
-        <Stack.Screen name="EyeGazeResult" component={EyeGazeResultScreen} />
         <Stack.Screen name="Tutorial" component={TutorialScreen} />
       </Stack.Navigator>
     </NavigationContainer>

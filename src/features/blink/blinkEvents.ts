@@ -2,7 +2,6 @@ import type { NativeSyntheticEvent } from 'react-native';
 import type {
   BlinkDetectedEvent,
   CameraErrorEvent,
-  EyeGazeEvent,
   EyeMeasurementEvent,
   EyeShapeCapturedEvent,
   FaceStatusChangeEvent,
@@ -11,16 +10,11 @@ import type {
   BlinkEventPayload,
   CameraErrorPayload,
   EyeCalibrationStage,
-  EyeGazeEventType,
-  EyeGazePayload,
   EyeMeasurementEventType,
   EyeMeasurementPayload,
   EyeShapeCapturedPayload,
   FaceStatusPayload,
   FaceStatusType,
-  GazeCalibrationStage,
-  GazeDirection,
-  GazeQuality,
   MeasurementQuality,
 } from '../../types';
 
@@ -141,72 +135,5 @@ export function parseEyeShapeCapturedEvent(
     type: 'eyeShapeCaptured',
     uri: uri || '',
     timestamp,
-  };
-}
-
-const VALID_GAZE_TYPES: ReadonlySet<string> = new Set([
-  'gazeDirectionChanged',
-  'gazeTrackingStarted',
-  'gazeTrackingStopped',
-  'gazeCalibrationStarted',
-  'gazeCalibrationCompleted',
-  'gazeTrackingLost',
-  'gazeTrackingQualityChanged',
-  'gazeTrackingError',
-]);
-
-const VALID_GAZE_DIRS: ReadonlySet<string> = new Set([
-  'CENTER',
-  'LEFT',
-  'RIGHT',
-  'UP',
-  'DOWN',
-  'UNKNOWN',
-]);
-
-const VALID_GAZE_STAGES: ReadonlySet<string> = new Set([
-  'idle',
-  'camera_setup',
-  'center',
-  'left',
-  'right',
-  'up',
-  'down',
-  'completed',
-  'failed',
-]);
-
-export function parseEyeGazeEvent(
-  event: NativeSyntheticEvent<EyeGazeEvent>,
-): EyeGazePayload {
-  const n = event.nativeEvent;
-  const type: EyeGazeEventType = VALID_GAZE_TYPES.has(n.type)
-    ? (n.type as EyeGazeEventType)
-    : 'gazeDirectionChanged';
-  const direction: GazeDirection = VALID_GAZE_DIRS.has(n.direction)
-    ? (n.direction as GazeDirection)
-    : 'UNKNOWN';
-  const quality: GazeQuality =
-    n.quality === 'GOOD' || n.quality === 'POOR' ? n.quality : 'FAIR';
-  const calibrationStage: GazeCalibrationStage = VALID_GAZE_STAGES.has(
-    n.calibrationStage,
-  )
-    ? (n.calibrationStage as GazeCalibrationStage)
-    : 'idle';
-
-  return {
-    type,
-    direction,
-    quality,
-    leftEyeAvailable: Boolean(n.leftEyeAvailable),
-    rightEyeAvailable: Boolean(n.rightEyeAvailable),
-    normX: Number.isFinite(n.normX) ? n.normX : 0.5,
-    normY: Number.isFinite(n.normY) ? n.normY : 0.5,
-    calibrationStage,
-    calibrationProgress: Number.isFinite(n.calibrationProgress)
-      ? Math.max(0, Math.min(1, n.calibrationProgress))
-      : 0,
-    message: n.message || '',
-    timestamp: n.timestamp,
   };
 }

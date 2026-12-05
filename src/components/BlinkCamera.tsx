@@ -7,7 +7,6 @@ import {
 import BlinkCameraNativeComponent, {
   type BlinkDetectedEvent,
   type CameraErrorEvent,
-  type EyeGazeEvent,
   type EyeMeasurementEvent,
   type EyeShapeCapturedEvent,
   type FaceStatusChangeEvent,
@@ -15,7 +14,6 @@ import BlinkCameraNativeComponent, {
 import {
   parseBlinkDetectedEvent,
   parseCameraErrorEvent,
-  parseEyeGazeEvent,
   parseEyeMeasurementEvent,
   parseEyeShapeCapturedEvent,
   parseFaceStatusEvent,
@@ -25,7 +23,6 @@ import type {
   BlinkEventPayload,
   CameraErrorPayload,
   CameraFacing,
-  EyeGazePayload,
   EyeMeasurementPayload,
   EyeShapeCapturedPayload,
   FaceStatusPayload,
@@ -39,15 +36,12 @@ export interface BlinkCameraProps {
   analysisMode?: AnalysisMode;
   eyeCalibrationSignal?: number;
   captureSignal?: number;
-  gazeCalibrationSignal?: number;
-  gazeTrackingActive?: boolean;
   style?: ViewStyle;
   onBlinkDetected?: (event: BlinkEventPayload) => void;
   onFaceStatusChange?: (event: FaceStatusPayload) => void;
   onCameraError?: (event: CameraErrorPayload) => void;
   onEyeMeasurement?: (event: EyeMeasurementPayload) => void;
   onEyeShapeCaptured?: (event: EyeShapeCapturedPayload) => void;
-  onEyeGaze?: (event: EyeGazePayload) => void;
 }
 
 export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
@@ -59,15 +53,12 @@ export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
     analysisMode = 'blink',
     eyeCalibrationSignal = 0,
     captureSignal = 0,
-    gazeCalibrationSignal = 0,
-    gazeTrackingActive = false,
     style,
     onBlinkDetected,
     onFaceStatusChange,
     onCameraError,
     onEyeMeasurement,
     onEyeShapeCaptured,
-    onEyeGaze,
   }) => {
     const handleBlink = useCallback(
       (event: NativeSyntheticEvent<BlinkDetectedEvent>) => {
@@ -104,13 +95,6 @@ export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
       [onEyeShapeCaptured],
     );
 
-    const handleEyeGaze = useCallback(
-      (event: NativeSyntheticEvent<EyeGazeEvent>) => {
-        onEyeGaze?.(parseEyeGazeEvent(event));
-      },
-      [onEyeGaze],
-    );
-
     return (
       <BlinkCameraNativeComponent
         style={[styles.camera, style]}
@@ -121,14 +105,11 @@ export const BlinkCamera: React.FC<BlinkCameraProps> = React.memo(
         analysisMode={analysisMode}
         eyeCalibrationSignal={eyeCalibrationSignal}
         captureSignal={captureSignal}
-        gazeCalibrationSignal={gazeCalibrationSignal}
-        gazeTrackingActive={gazeTrackingActive}
         onBlinkDetected={handleBlink}
         onFaceStatusChange={handleFaceStatus}
         onCameraError={handleCameraError}
         onEyeMeasurement={handleEyeMeasurement}
         onEyeShapeCaptured={handleEyeShapeCaptured}
-        onEyeGaze={handleEyeGaze}
       />
     );
   },

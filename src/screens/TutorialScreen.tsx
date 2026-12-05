@@ -40,11 +40,11 @@ const SLIDES: readonly TutorialSlide[] = [
     accent: appColors.secondary,
   },
   {
-    badge: '3 OF 4 · EYE SHAPE & GAZE',
-    title: 'Analyze Proportions & Track Gaze',
+    badge: '3 OF 4 · EYE SHAPE',
+    title: 'Inspect Eye Proportions & Tilt',
     description:
-      'Capture a neutral front-facing photo to observe eye proportions and canthal tilt across 8 reference categories, or calibrate 5-point Eye Gaze Tracking to follow live directional targets.',
-    tip: 'Hold your head steady and move only your eyes during gaze calibration.',
+      'Capture a neutral front-facing photo to observe eye proportions and canthal tilt across 8 reference categories, with plain-language explanations of what your shape indicates.',
+    tip: 'Face the front camera straight-on with eyes naturally open.',
     accent: appColors.accentWarm,
   },
   {

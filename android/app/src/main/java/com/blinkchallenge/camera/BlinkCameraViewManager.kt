@@ -67,24 +67,13 @@ class BlinkCameraViewManager :
         view.setCaptureSignal(value)
     }
 
-    @ReactProp(name = "gazeCalibrationSignal", defaultInt = 0)
-    override fun setGazeCalibrationSignal(view: BlinkCameraView, value: Int) {
-        view.setGazeCalibrationSignal(value)
-    }
-
-    @ReactProp(name = "gazeTrackingActive", defaultBoolean = false)
-    override fun setGazeTrackingActive(view: BlinkCameraView, value: Boolean) {
-        view.setGazeTrackingActive(value)
-    }
-
     override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> {
         return mutableMapOf(
             BlinkEventEmitter.EVENT_BLINK_DETECTED to mutableMapOf("registrationName" to "onBlinkDetected"),
             BlinkEventEmitter.EVENT_FACE_STATUS_CHANGE to mutableMapOf("registrationName" to "onFaceStatusChange"),
             BlinkEventEmitter.EVENT_CAMERA_ERROR to mutableMapOf("registrationName" to "onCameraError"),
             BlinkEventEmitter.EVENT_EYE_MEASUREMENT to mutableMapOf("registrationName" to "onEyeMeasurement"),
-            BlinkEventEmitter.EVENT_EYE_SHAPE_CAPTURED to mutableMapOf("registrationName" to "onEyeShapeCaptured"),
-            BlinkEventEmitter.EVENT_EYE_GAZE to mutableMapOf("registrationName" to "onEyeGaze")
+            BlinkEventEmitter.EVENT_EYE_SHAPE_CAPTURED to mutableMapOf("registrationName" to "onEyeShapeCaptured")
         )
     }
 

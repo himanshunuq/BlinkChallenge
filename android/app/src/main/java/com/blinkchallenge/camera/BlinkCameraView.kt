@@ -39,7 +39,6 @@ class BlinkCameraView(
     private var lastResetSignal: Int = 0
     private var lastEyeCalibrationSignal: Int = 0
     private var lastCaptureSignal: Int = 0
-    private var lastGazeCalibrationSignal: Int = 0
     private var isBound: Boolean = false
     private var isCleanedUp: Boolean = false
 
@@ -65,7 +64,6 @@ class BlinkCameraView(
         val normalized = if (facing.equals("back", ignoreCase = true)) "back" else "front"
         if (normalized == cameraFacing) return
         cameraFacing = normalized
-        analyzer.isFrontCamera = normalized == "front"
         blinkEngine.onFaceLost(SystemClock.elapsedRealtime())
         analyzer.resetStatusThrottle()
         if (isActive && isAttachedToWindow) {
@@ -98,7 +96,6 @@ class BlinkCameraView(
         val normalized = when (mode) {
             CameraFrameAnalyzer.MODE_EYE_OPENNESS -> CameraFrameAnalyzer.MODE_EYE_OPENNESS
             CameraFrameAnalyzer.MODE_EYE_SHAPE -> CameraFrameAnalyzer.MODE_EYE_SHAPE
-            CameraFrameAnalyzer.MODE_EYE_GAZE -> CameraFrameAnalyzer.MODE_EYE_GAZE
             else -> CameraFrameAnalyzer.MODE_BLINK
         }
         if (normalized == analyzer.analysisMode) return
@@ -107,10 +104,10 @@ class BlinkCameraView(
                 (analyzer.analysisMode == CameraFrameAnalyzer.MODE_EYE_SHAPE)
         analyzer.analysisMode = normalized
         analyzer.resetStatusThrottle()
-        when (normalized) {
-            CameraFrameAnalyzer.MODE_EYE_OPENNESS -> analyzer.resetEyeOpenness()
-            CameraFrameAnalyzer.MODE_EYE_GAZE -> analyzer.resetGaze()
-            else -> blinkEngine.reset(resetCount = true)
+        if (normalized == CameraFrameAnalyzer.MODE_EYE_OPENNESS) {
+            analyzer.resetEyeOpenness()
+        } else {
+            blinkEngine.reset(resetCount = true)
         }
         if (captureChanged && isActive && isAttachedToWindow) {
             rebindCamera()
@@ -136,20 +133,6 @@ class BlinkCameraView(
                 onError = { msg -> eventEmitter.emitCameraError("CAPTURE_FAILED", msg) }
             )
         }
-    }
-
-    fun setGazeCalibrationSignal(signal: Int) {
-        if (signal == lastGazeCalibrationSignal) return
-        lastGazeCalibrationSignal = signal
-        if (signal > 0) {
-            analyzer.startGazeCalibration()
-        } else {
-            analyzer.resetGaze()
-        }
-    }
-
-    fun setGazeTrackingActive(active: Boolean) {
-        analyzer.setGazeTrackingEnabled(active)
     }
 
     override fun onAttachedToWindow() {

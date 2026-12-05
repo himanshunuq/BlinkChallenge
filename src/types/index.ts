@@ -58,69 +58,7 @@ export interface GameSession {
   completionStatus: GameCompletionStatus;
 }
 
-export type AnalysisMode = 'blink' | 'eyeOpenness' | 'eyeShape' | 'eyeGaze';
-
-export type GazeDirection =
-  | 'CENTER'
-  | 'LEFT'
-  | 'RIGHT'
-  | 'UP'
-  | 'DOWN'
-  | 'UNKNOWN';
-
-export type GazeQuality = 'GOOD' | 'FAIR' | 'POOR';
-
-export type GazeCalibrationStage =
-  | 'idle'
-  | 'camera_setup'
-  | 'center'
-  | 'left'
-  | 'right'
-  | 'up'
-  | 'down'
-  | 'completed'
-  | 'failed';
-
-export type EyeGazeEventType =
-  | 'gazeDirectionChanged'
-  | 'gazeTrackingStarted'
-  | 'gazeTrackingStopped'
-  | 'gazeCalibrationStarted'
-  | 'gazeCalibrationCompleted'
-  | 'gazeTrackingLost'
-  | 'gazeTrackingQualityChanged'
-  | 'gazeTrackingError';
-
-export interface EyeGazePayload {
-  type: EyeGazeEventType;
-  direction: GazeDirection;
-  quality: GazeQuality;
-  leftEyeAvailable: boolean;
-  rightEyeAvailable: boolean;
-  normX: number;
-  normY: number;
-  calibrationStage: GazeCalibrationStage;
-  calibrationProgress: number;
-  message: string;
-  timestamp: number;
-}
-
-export interface GazeTimelineSample {
-  direction: GazeDirection;
-  offsetSec: number;
-}
-
-export interface GazeSessionSummary {
-  id: string;
-  date: string;
-  totalDurationSec: number;
-  durationsByDirection: Record<GazeDirection, number>;
-  trackingLostCount: number;
-  stabilityPercent: number;
-  calibrationQuality: GazeQuality;
-  targetHitPercent?: number;
-  timeline: GazeTimelineSample[];
-}
+export type AnalysisMode = 'blink' | 'eyeOpenness' | 'eyeShape';
 
 export type EyeCalibrationStage =
   | 'idle'
@@ -221,14 +159,6 @@ export type RootStackParamList = {
   EyeShapeResult: {
     result: EyeShapeAnalysisResult;
     tempImageUri: string;
-  };
-  EyeGaze: {
-    calibrated?: boolean;
-    calibrationQuality?: GazeQuality;
-  } | undefined;
-  EyeGazeCalibration: undefined;
-  EyeGazeResult: {
-    summary: GazeSessionSummary;
   };
   Tutorial: {
     fromSettings?: boolean;
