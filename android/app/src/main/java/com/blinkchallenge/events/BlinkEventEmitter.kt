@@ -1,0 +1,128 @@
+package com.blinkchallenge.events
+
+import android.view.View
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReactContext
+import com.facebook.react.bridge.WritableMap
+import com.facebook.react.uimanager.UIManagerHelper
+import com.facebook.react.uimanager.common.UIManagerType
+import com.facebook.react.uimanager.events.Event
+
+private class BlinkDetectedNativeEvent(
+    surfaceId: Int,
+    viewTag: Int,
+    private val count: Int,
+    private val timestamp: Double
+) : Event<BlinkDetectedNativeEvent>(surfaceId, viewTag) {
+    override fun getEventName(): String = EVENT_NAME
+
+    override fun getEventData(): WritableMap = Arguments.createMap().apply {
+        putString("type", "blinkDetected")
+        putInt("count", count)
+        putDouble("timestamp", timestamp)
+    }
+
+    companion object {
+        const val EVENT_NAME = "topBlinkDetected"
+    }
+}
+
+private class FaceStatusChangeNativeEvent(
+    surfaceId: Int,
+    viewTag: Int,
+    private val type: String,
+    private val message: String,
+    private val calibrationReady: Boolean,
+    private val calibrationProgress: Double,
+    private val leftEyeOpenProbability: Double,
+    private val rightEyeOpenProbability: Double
+) : Event<FaceStatusChangeNativeEvent>(surfaceId, viewTag) {
+    override fun getEventName(): String = EVENT_NAME
+
+    override fun getEventData(): WritableMap = Arguments.createMap().apply {
+        putString("type", type)
+        putString("message", message)
+        putBoolean("calibrationReady", calibrationReady)
+        putDouble("calibrationProgress", calibrationProgress)
+        putDouble("leftEyeOpenProbability", leftEyeOpenProbability)
+        putDouble("rightEyeOpenProbability", rightEyeOpenProbability)
+    }
+
+    companion object {
+        const val EVENT_NAME = "topFaceStatusChange"
+    }
+}
+
+private class CameraErrorNativeEvent(
+    surfaceId: Int,
+    viewTag: Int,
+    private val code: String,
+    private val message: String
+) : Event<CameraErrorNativeEvent>(surfaceId, viewTag) {
+    override fun getEventName(): String = EVENT_NAME
+
+    override fun getEventData(): WritableMap = Arguments.createMap().apply {
+        putString("type", "cameraError")
+        putString("code", code)
+        putString("message", message)
+    }
+
+    companion object {
+        const val EVENT_NAME = "topCameraError"
+    }
+}
+
+/**
+ * Dispatches structured native camera and blink events to the Fabric UI EventDispatcher.
+ */
+class BlinkEventEmitter(private val view: View) {
+
+    fun emitBlinkDetected(count: Int, timestampMs: Long) {
+        dispatch { surfaceId, reactTag ->
+            BlinkDetectedNativeEvent(surfaceId, reactTag, count, timestampMs.toDouble())
+        }
+    }
+
+    fun emitFaceStatus(
+        type: String,
+        message: String,
+        calibrationReady: Boolean = false,
+        calibrationProgress: Float = 0f,
+        leftEyeOpenProbability: Float? = null,
+        rightEyeOpenProbability: Float? = null
+    ) {
+        dispatch { surfaceId, reactTag ->
+            FaceStatusChangeNativeEvent(
+                surfaceId = surfaceId,
+                viewTag = reactTag,
+                type = type,
+                message = message,
+                calibrationReady = calibrationReady,
+                calibrationProgress = calibrationProgress.toDouble(),
+                leftEyeOpenProbability = (leftEyeOpenProbability ?: -1f).toDouble(),
+                rightEyeOpenProbability = (rightEyeOpenProbability ?: -1f).toDouble()
+            )
+        }
+    }
+
+    fun emitCameraError(code: String, message: String) {
+        dispatch { surfaceId, reactTag ->
+            CameraErrorNativeEvent(surfaceId, reactTag, code, message)
+        }
+    }
+
+    private fun dispatch(factory: (surfaceId: Int, reactTag: Int) -> Event<*>) {
+        val reactContext = view.context as? ReactContext ?: return
+        val reactTag = view.id
+        if (reactTag <= 0) return
+        val dispatcher = UIManagerHelper.getEventDispatcher(reactContext, UIManagerType.FABRIC) ?: return
+        val surfaceId = UIManagerHelper.getSurfaceId(view)
+        dispatcher.dispatchEvent(factory(surfaceId, reactTag))
+    }
+
+    companion object {
+        const val EVENT_BLINK_DETECTED = "topBlinkDetected"
+        const val EVENT_FACE_STATUS_CHANGE = "topFaceStatusChange"
+        const val EVENT_CAMERA_ERROR = "topCameraError"
+    }
+}

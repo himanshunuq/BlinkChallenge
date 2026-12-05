@@ -1,97 +1,140 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Blink Challenge (Android)
 
-# Getting Started
+**Blink Challenge** is an offline-first, camera-based AI mobile game built with **React Native CLI**, **TypeScript**, **Kotlin**, **Android CameraX**, and **Google ML Kit Face Detection**.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+All camera frame processing and eye-blink detection run strictly on-device in Kotlin. No photos, videos, or facial biometric embeddings are stored or transmitted.
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Architecture Overview
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+```
+React Native UI (TypeScript / Fabric)
+        │
+        ▼
+BlinkCamera Native Component (Codegen + BlinkCameraViewManager)
+        │
+        ▼
+Android CameraX (Preview + ImageAnalysis KEEP_ONLY_LATEST)
+        │
+        ▼
+Google ML Kit Face Detection (Bundled Model, Fast + Classification)
+        │
+        ▼
+Kotlin BlinkDetectionEngine (OPEN → CLOSING → CLOSED → REOPENING → OPEN)
+        │
+        ▼
+Native Fabric EventEmitter (blinkDetected / faceStatusChange / cameraError)
+        │
+        ▼
+Zustand Game & Settings Stores + Monotonic TimerManager + AsyncStorage
+```
 
-```sh
-# Using npm
+---
+
+## Tech Stack & Key Dependencies
+
+- **React Native CLI**: `0.88.1` (New Architecture / Fabric enabled)
+- **TypeScript**: `6.0.3`
+- **Navigation**: `@react-navigation/native`, `@react-navigation/native-stack`, `react-native-screens`
+- **State & Storage**: `zustand`, `@react-native-async-storage/async-storage`, `react-native-safe-area-context`
+- **Android Native**:
+  - Kotlin (`2.2.0`)
+  - CameraX (`androidx.camera:camera-{core,camera2,lifecycle,view}:1.7.0`)
+  - Google ML Kit Face Detection (`com.google.mlkit:face-detection:16.1.7`, bundled model)
+
+---
+
+## Prerequisites
+
+- Node.js `>= 22.11.0`
+- JDK `17`
+- Android SDK (`compileSdk 37`, `targetSdk 36`, `minSdk 24`, `buildTools 37.0.0`, NDK `27.1.12297006`)
+- Physical Android device (recommended for live camera & ML Kit eye probability testing) or Android Emulator with camera enabled
+
+---
+
+## Setup & Installation
+
+```bash
+cd BlinkChallenge
+npm install
+```
+
+---
+
+## Running & Building
+
+### Start Metro & Run Debug Build on Android
+
+```bash
 npm start
-
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# In another terminal:
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+### Build Debug APK
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```bash
+cd android
+./gradlew assembleDebug
 ```
 
-Then, and every time you update your native dependencies, run:
+Output: `android/app/build/outputs/apk/debug/app-debug.apk`
 
-```sh
-bundle exec pod install
+### Build Release APK
+
+```bash
+cd android
+./gradlew assembleRelease
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Output: `android/app/build/outputs/apk/release/app-release.apk`
 
-```sh
-# Using npm
-npm run ios
+> **Note on Release Signing:** `android/app/build.gradle` uses the default debug keystore for `release` convenience during development. Configure a production upload keystore before distributing to Google Play.
 
-# OR using Yarn
-yarn ios
+---
+
+## Running Tests & Static Checks
+
+### TypeScript & ESLint
+
+```bash
+npx tsc --noEmit
+npm run lint
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### Jest Tests (Game Engine, Timer, History, Settings, Event Parsing)
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+```bash
+npm test
+```
 
-## Step 3: Modify your app
+### Kotlin Native Unit Tests (Blink Detection State Machine)
 
-Now that you have successfully run the app, let's make changes!
+```bash
+cd android
+./gradlew testDebugUnitTest
+```
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+---
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## Configurable Blink Detection Thresholds
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+Default thresholds live in `android/app/src/main/java/com/blinkchallenge/detection/BlinkConfig.kt`:
 
-## Congratulations! :tada:
+- `closeThreshold = 0.25f`
+- `openThreshold = 0.75f`
+- `minimumClosedDurationMs = 40L`
+- `maximumClosedDurationMs = 500L`
+- `minimumOpenDurationMs = 50L`
+- `asymmetryMaxDifference = 0.45f`
 
-You've successfully run and modified your React Native App. :partying_face:
+---
 
-### Now what?
+## Troubleshooting
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- **Camera permission denied / permanently denied:** Use the **Open App Settings** button on the Camera Setup screen to grant Camera permission manually.
+- **No face detected / eye tracking unavailable:** Ensure even front lighting, hold the phone upright, and center your face inside the oval guide.
+- **Gradle Codegen changes not picked up:** Run `cd android && ./gradlew :app:generateCodegenArtifactsFromSchema` before assembling.
+- **No physical device attached:** `adb devices` lists connected devices; connect via USB with USB Debugging enabled for live CameraX + ML Kit verification.
