@@ -113,13 +113,66 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           </View>
         </View>
 
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Select Camera</Text>
-          <CameraSelector value={cameraFacing} onChange={setCameraFacing} />
+        <View style={styles.featureGridRow}>
+          <Pressable
+            onPress={() => navigation.navigate('CameraSetup')}
+            style={({ pressed }) => [
+              styles.featureCardHalf,
+              styles.primaryFeatureCard,
+              pressed && styles.featureCardPressed,
+            ]}
+          >
+            <View style={styles.featureHeader}>
+              <Text style={styles.blinkBadge}>BLINK GAME</Text>
+              <Text style={styles.featureArrow}>→</Text>
+            </View>
+            <Text style={styles.featureTitle}>Blink Challenge</Text>
+            <Text style={styles.featureSubtitle}>
+              {selectedDuration}s · {cameraFacing === 'front' ? 'Front' : 'Back'} camera
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => navigation.navigate('EyeOpenness')}
+            style={({ pressed }) => [
+              styles.featureCardHalf,
+              pressed && styles.featureCardPressed,
+            ]}
+          >
+            <View style={styles.featureHeader}>
+              <Text style={styles.featureBadge}>LIVE SYMMETRY</Text>
+              <Text style={styles.featureArrow}>→</Text>
+            </View>
+            <Text style={styles.featureTitle}>Eye Openness</Text>
+            <Text style={styles.featureSubtitle}>
+              Compare left & right eye openness live.
+            </Text>
+          </Pressable>
         </View>
 
+        <Pressable
+          onPress={() => navigation.navigate('EyeShapeCapture')}
+          style={({ pressed }) => [
+            styles.featureCard,
+            pressed && styles.featureCardPressed,
+          ]}
+        >
+          <View style={styles.featureHeader}>
+            <Text style={[styles.featureBadge, styles.shapeBadge]}>
+              PHOTO GUIDE
+            </Text>
+            <Text style={styles.featureArrow}>→</Text>
+          </View>
+          <Text style={styles.featureTitle}>Eye Shape Analyzer</Text>
+          <Text style={styles.featureSubtitle}>
+            Capture a neutral front-facing photo to inspect eye proportions, tilt, and what your shape indicates.
+          </Text>
+        </Pressable>
+
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Challenge Duration</Text>
+          <Text style={styles.sectionTitle}>Blink Challenge Setup</Text>
+          <CameraSelector value={cameraFacing} onChange={setCameraFacing} />
+          <Text style={styles.subSectionLabel}>Duration</Text>
           <View style={styles.durationGrid}>
             {PRESET_DURATIONS_SECONDS.map((seconds) => {
               const active = selectedDuration === seconds;
@@ -164,49 +217,12 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               </Text>
             </Pressable>
           </View>
+          <GameButton
+            title="Start Blink Challenge"
+            onPress={() => navigation.navigate('CameraSetup')}
+            style={styles.startButton}
+          />
         </View>
-
-        <GameButton
-          title="Start Challenge"
-          onPress={() => navigation.navigate('CameraSetup')}
-          style={styles.startButton}
-        />
-
-        <Pressable
-          onPress={() => navigation.navigate('EyeOpenness')}
-          style={({ pressed }) => [
-            styles.featureCard,
-            pressed && styles.featureCardPressed,
-          ]}
-        >
-          <View style={styles.featureHeader}>
-            <Text style={styles.featureBadge}>LIVE SYMMETRY</Text>
-            <Text style={styles.featureArrow}>→</Text>
-          </View>
-          <Text style={styles.featureTitle}>Eye Openness Test</Text>
-          <Text style={styles.featureSubtitle}>
-            Measure your eye openness and compare left and right eye measurements in real time.
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => navigation.navigate('EyeShapeCapture')}
-          style={({ pressed }) => [
-            styles.featureCard,
-            pressed && styles.featureCardPressed,
-          ]}
-        >
-          <View style={styles.featureHeader}>
-            <Text style={[styles.featureBadge, styles.shapeBadge]}>
-              PHOTO GUIDE
-            </Text>
-            <Text style={styles.featureArrow}>→</Text>
-          </View>
-          <Text style={styles.featureTitle}>Eye Shape Analyzer</Text>
-          <Text style={styles.featureSubtitle}>
-            Capture a neutral front-facing photo to inspect eye proportions, tilt, and what your shape indicates.
-          </Text>
-        </Pressable>
 
         <View style={styles.instructionsCard}>
           <Text style={styles.sectionTitle}>How to Play</Text>
@@ -397,6 +413,35 @@ const styles = StyleSheet.create({
   },
   startButton: {
     marginTop: 4,
+  },
+  subSectionLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: appColors.textSecondary,
+    marginTop: 2,
+  },
+  featureGridRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  featureCardHalf: {
+    flex: 1,
+    backgroundColor: appColors.surfaceElevated,
+    borderRadius: 18,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: appColors.secondary,
+    gap: 6,
+  },
+  primaryFeatureCard: {
+    borderColor: appColors.primary,
+    backgroundColor: 'rgba(45, 212, 191, 0.08)',
+  },
+  blinkBadge: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: appColors.primary,
+    letterSpacing: 1.2,
   },
   featureCard: {
     backgroundColor: appColors.surfaceElevated,
