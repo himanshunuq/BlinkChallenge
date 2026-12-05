@@ -5,7 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EyeShapeIllustration } from '../components/EyeShapeIllustration';
 import { GameButton } from '../components/GameButton';
 import { appColors } from '../constants/appColors';
-import { EYE_SHAPE_CATALOG } from '../features/eyeshape/eyeShapeCatalog';
+import {
+  EYE_SHAPE_CATALOG,
+  findEyeShapeInfo,
+} from '../features/eyeshape/eyeShapeCatalog';
 import {
   deleteEyeShapeImage,
   saveEyeShapeImage,
@@ -52,6 +55,14 @@ export const EyeShapeResultScreen: React.FC<Props> = ({
   };
 
   const activeUri = savedUri || (!isImageDeleted ? tempImageUri : null);
+  const primaryInfo = result.isReliable
+    ? findEyeShapeInfo(result.primaryShape)
+    : undefined;
+  const secondaryInfos = result.isReliable
+    ? result.secondaryCharacteristics
+        .map((name) => findEyeShapeInfo(name))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    : [];
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -108,7 +119,31 @@ export const EyeShapeResultScreen: React.FC<Props> = ({
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Analysis Explanation</Text>
+          <Text style={styles.cardTitle}>What Your Result Indicates</Text>
+          {result.isReliable && primaryInfo ? (
+            <>
+              <Text style={styles.meaningHeading}>{primaryInfo.name}</Text>
+              <Text style={styles.bodyText}>{primaryInfo.whatItMeans}</Text>
+              <Text style={styles.tipText}>Tip: {primaryInfo.visualTip}</Text>
+              {secondaryInfos.map((sec) => (
+                <View key={sec.key} style={styles.secondaryMeaningBox}>
+                  <Text style={styles.meaningHeading}>
+                    Secondary: {sec.name}
+                  </Text>
+                  <Text style={styles.bodyText}>{sec.whatItMeans}</Text>
+                  <Text style={styles.tipText}>Tip: {sec.visualTip}</Text>
+                </View>
+              ))}
+            </>
+          ) : (
+            <Text style={styles.bodyText}>
+              Because this capture did not meet neutral framing, lighting, or eye-openness checks, no shape interpretation is shown. Retake the photo facing straight ahead in even lighting.
+            </Text>
+          )}
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Technical Measurement Details</Text>
           <Text style={styles.bodyText}>{result.explanation}</Text>
           <Text style={styles.limitationText}>{result.limitationNote}</Text>
         </View>
@@ -170,6 +205,7 @@ export const EyeShapeResultScreen: React.FC<Props> = ({
                     </Text>
                   </View>
                   <Text style={styles.refSummary}>{item.summary}</Text>
+                  <Text style={styles.refMeaning}>{item.whatItMeans}</Text>
                   <Text style={styles.refTraits}>{item.traits}</Text>
                 </View>
               </View>
@@ -308,6 +344,23 @@ const styles = StyleSheet.create({
     color: appColors.textSecondary,
     lineHeight: 19,
   },
+  meaningHeading: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: appColors.primary,
+  },
+  tipText: {
+    fontSize: 12,
+    color: appColors.textPrimary,
+    lineHeight: 18,
+  },
+  secondaryMeaningBox: {
+    marginTop: 6,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: appColors.surfaceBorder,
+    gap: 4,
+  },
   limitationText: {
     fontSize: 12,
     color: appColors.textMuted,
@@ -365,7 +418,13 @@ const styles = StyleSheet.create({
   },
   refSummary: {
     fontSize: 12,
+    color: appColors.textPrimary,
+    fontWeight: '600',
+  },
+  refMeaning: {
+    fontSize: 11,
     color: appColors.textSecondary,
+    lineHeight: 16,
   },
   refTraits: {
     fontSize: 11,
