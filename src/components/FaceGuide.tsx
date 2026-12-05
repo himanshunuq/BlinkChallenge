@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { appColors } from '../constants/appColors';
 import type { FaceStatusType } from '../types';
+import { useResponsiveLayout } from '../utils/responsive';
 
 interface FaceGuideProps {
   status: FaceStatusType;
@@ -10,6 +11,7 @@ interface FaceGuideProps {
 
 export const FaceGuide: React.FC<FaceGuideProps> = React.memo(
   ({ status, compact = false }) => {
+    const { width } = useResponsiveLayout();
     const borderColor =
       status === 'faceDetected'
         ? appColors.success
@@ -17,15 +19,24 @@ export const FaceGuide: React.FC<FaceGuideProps> = React.memo(
           ? appColors.warning
           : status === 'detectionUnavailable'
             ? appColors.danger
-            : 'rgba(248, 250, 252, 0.45)';
+            : 'rgba(241, 245, 249, 0.45)';
+
+    const ovalWidth = compact
+      ? Math.min(156, Math.round(width * 0.40))
+      : Math.min(220, Math.round(width * 0.56));
+    const ovalHeight = Math.round(ovalWidth * 1.32);
 
     return (
       <View pointerEvents="none" style={styles.overlay}>
         <View
           style={[
             styles.oval,
-            compact && styles.compactOval,
-            { borderColor },
+            {
+              width: ovalWidth,
+              height: ovalHeight,
+              borderRadius: Math.round(ovalHeight / 2),
+              borderColor,
+            },
           ]}
         />
       </View>
@@ -44,15 +55,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   oval: {
-    width: 220,
-    height: 290,
-    borderRadius: 145,
     borderWidth: 2.5,
     borderStyle: 'dashed',
-  },
-  compactOval: {
-    width: 156,
-    height: 204,
-    borderRadius: 102,
   },
 });

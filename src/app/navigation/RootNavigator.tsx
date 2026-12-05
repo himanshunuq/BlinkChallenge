@@ -17,6 +17,7 @@ import { HomeScreen } from '../../screens/HomeScreen';
 import { ResultScreen } from '../../screens/ResultScreen';
 import { SettingsScreen } from '../../screens/SettingsScreen';
 import { SplashScreen } from '../../screens/SplashScreen';
+import { TutorialScreen } from '../../screens/TutorialScreen';
 import type { RootStackParamList } from '../../types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -75,6 +76,7 @@ export const RootNavigator: React.FC = () => {
         />
         <Stack.Screen name="EyeGaze" component={EyeGazeScreen} />
         <Stack.Screen name="EyeGazeResult" component={EyeGazeResultScreen} />
+        <Stack.Screen name="Tutorial" component={TutorialScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

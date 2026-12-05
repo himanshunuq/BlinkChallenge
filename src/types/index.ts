@@ -230,4 +230,7 @@ export type RootStackParamList = {
   EyeGazeResult: {
     summary: GazeSessionSummary;
   };
+  Tutorial: {
+    fromSettings?: boolean;
+  } | undefined;
 };

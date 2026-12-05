@@ -11,6 +11,11 @@ import { StatusIndicator } from '../components/StatusIndicator';
 import { appColors } from '../constants/appColors';
 import { useEyeGaze } from '../hooks/useEyeGaze';
 import { openAppSettings } from '../services/cameraPermission';
+import {
+  triggerCountdownFeedback,
+  triggerGameCompleteFeedback,
+} from '../services/feedbackService';
+import { useSettingsStore } from '../store/settingsStore';
 import type {
   GazeCalibrationStage,
   GazeDirection,
@@ -86,15 +91,36 @@ function getCalibrationInfo(stage: GazeCalibrationStage): {
 export const EyeGazeCalibrationScreen: React.FC<Props> = ({ navigation }) => {
   const isFocused = useIsFocused();
   const gaze = useEyeGaze(isFocused);
+  const soundEnabled = useSettingsStore((s) => s.soundEnabled);
+  const hapticsEnabled = useSettingsStore((s) => s.hapticsEnabled);
+
+  useEffect(() => {
+    if (
+      gaze.calibrationStage === 'center' ||
+      gaze.calibrationStage === 'left' ||
+      gaze.calibrationStage === 'right' ||
+      gaze.calibrationStage === 'up' ||
+      gaze.calibrationStage === 'down'
+    ) {
+      triggerCountdownFeedback({ soundEnabled, hapticsEnabled });
+    }
+  }, [gaze.calibrationStage, hapticsEnabled, soundEnabled]);
 
   useEffect(() => {
     if (gaze.calibrationStage === 'completed') {
+      triggerGameCompleteFeedback({ soundEnabled, hapticsEnabled });
       navigation.replace('EyeGaze', {
         calibrated: true,
         calibrationQuality: gaze.calibrationQuality,
       });
     }
-  }, [gaze.calibrationQuality, gaze.calibrationStage, navigation]);
+  }, [
+    gaze.calibrationQuality,
+    gaze.calibrationStage,
+    hapticsEnabled,
+    navigation,
+    soundEnabled,
+  ]);
 
   const hasPermission = gaze.permissionStatus === 'granted';
   const info = getCalibrationInfo(gaze.calibrationStage);

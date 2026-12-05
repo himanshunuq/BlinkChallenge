@@ -9,6 +9,7 @@ export interface PersistedSettings {
   preferredDuration: number;
   soundEnabled: boolean;
   hapticsEnabled: boolean;
+  hasSeenTutorial: boolean;
 }
 
 interface SettingsState extends PersistedSettings {
@@ -18,6 +19,7 @@ interface SettingsState extends PersistedSettings {
   setPreferredDuration: (seconds: number) => Promise<void>;
   setSoundEnabled: (enabled: boolean) => Promise<void>;
   setHapticsEnabled: (enabled: boolean) => Promise<void>;
+  setHasSeenTutorial: (seen: boolean) => Promise<void>;
 }
 
 const DEFAULT_SETTINGS: PersistedSettings = {
@@ -25,6 +27,7 @@ const DEFAULT_SETTINGS: PersistedSettings = {
   preferredDuration: GAME_CONFIG.defaultDurationSeconds,
   soundEnabled: true,
   hapticsEnabled: true,
+  hasSeenTutorial: false,
 };
 
 async function persistSettings(next: PersistedSettings): Promise<void> {
@@ -54,12 +57,15 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       typeof saved.soundEnabled === 'boolean' ? saved.soundEnabled : true;
     const hapticsEnabled =
       typeof saved.hapticsEnabled === 'boolean' ? saved.hapticsEnabled : true;
+    const hasSeenTutorial =
+      typeof saved.hasSeenTutorial === 'boolean' ? saved.hasSeenTutorial : false;
 
     set({
       preferredCamera,
       preferredDuration,
       soundEnabled,
       hapticsEnabled,
+      hasSeenTutorial,
       isLoaded: true,
     });
   },
@@ -72,6 +78,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       preferredDuration: s.preferredDuration,
       soundEnabled: s.soundEnabled,
       hapticsEnabled: s.hapticsEnabled,
+      hasSeenTutorial: s.hasSeenTutorial,
     });
   },
 
@@ -84,6 +91,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       preferredDuration,
       soundEnabled: s.soundEnabled,
       hapticsEnabled: s.hapticsEnabled,
+      hasSeenTutorial: s.hasSeenTutorial,
     });
   },
 
@@ -95,6 +103,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       preferredDuration: s.preferredDuration,
       soundEnabled,
       hapticsEnabled: s.hapticsEnabled,
+      hasSeenTutorial: s.hasSeenTutorial,
     });
   },
 
@@ -106,6 +115,19 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       preferredDuration: s.preferredDuration,
       soundEnabled: s.soundEnabled,
       hapticsEnabled,
+      hasSeenTutorial: s.hasSeenTutorial,
+    });
+  },
+
+  setHasSeenTutorial: async (hasSeenTutorial) => {
+    set({ hasSeenTutorial });
+    const s = get();
+    await persistSettings({
+      preferredCamera: s.preferredCamera,
+      preferredDuration: s.preferredDuration,
+      soundEnabled: s.soundEnabled,
+      hapticsEnabled: s.hapticsEnabled,
+      hasSeenTutorial,
     });
   },
 }));

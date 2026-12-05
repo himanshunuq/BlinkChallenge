@@ -24,6 +24,11 @@ import {
   analyzeEyeShapeImage,
   deleteEyeShapeImage,
 } from '../services/eyeShapeService';
+import {
+  triggerCountdownFeedback,
+  triggerGameCompleteFeedback,
+} from '../services/feedbackService';
+import { useSettingsStore } from '../store/settingsStore';
 import type {
   CameraErrorPayload,
   EyeShapeCapturedPayload,
@@ -52,6 +57,8 @@ export const EyeShapeCaptureScreen: React.FC<Props> = ({ navigation }) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const tempUriRef = useRef<string | null>(null);
   const handedOffRef = useRef(false);
+  const soundEnabled = useSettingsStore((s) => s.soundEnabled);
+  const hapticsEnabled = useSettingsStore((s) => s.hapticsEnabled);
 
   const ensurePermission = useCallback(async () => {
     setIsCheckingPermission(true);
@@ -101,16 +108,20 @@ export const EyeShapeCaptureScreen: React.FC<Props> = ({ navigation }) => {
     setErrorMessage(event.message);
   }, []);
 
-  const handleCaptured = useCallback((event: EyeShapeCapturedPayload) => {
-    setIsCapturing(false);
-    if (event.uri) {
-      tempUriRef.current = event.uri;
-      setCapturedUri(event.uri);
-      setErrorMessage(null);
-    } else {
-      setErrorMessage('Capture failed. Please try again.');
-    }
-  }, []);
+  const handleCaptured = useCallback(
+    (event: EyeShapeCapturedPayload) => {
+      setIsCapturing(false);
+      if (event.uri) {
+        triggerCountdownFeedback({ soundEnabled, hapticsEnabled });
+        tempUriRef.current = event.uri;
+        setCapturedUri(event.uri);
+        setErrorMessage(null);
+      } else {
+        setErrorMessage('Capture failed. Please try again.');
+      }
+    },
+    [hapticsEnabled, soundEnabled],
+  );
 
   const handleRetake = async () => {
     if (tempUriRef.current) {
@@ -127,6 +138,7 @@ export const EyeShapeCaptureScreen: React.FC<Props> = ({ navigation }) => {
     setErrorMessage(null);
     try {
       const result = await analyzeEyeShapeImage(capturedUri);
+      triggerGameCompleteFeedback({ soundEnabled, hapticsEnabled });
       handedOffRef.current = true;
       navigation.replace('EyeShapeResult', {
         result,

@@ -12,6 +12,8 @@ import { StatusIndicator } from '../components/StatusIndicator';
 import { appColors } from '../constants/appColors';
 import { useEyeOpenness } from '../hooks/useEyeOpenness';
 import { openAppSettings } from '../services/cameraPermission';
+import { triggerGameCompleteFeedback } from '../services/feedbackService';
+import { useSettingsStore } from '../store/settingsStore';
 import type { EyeCalibrationStage, RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EyeOpenness'>;
@@ -59,14 +61,23 @@ export const EyeOpennessScreen: React.FC<Props> = ({ navigation }) => {
   const isFocused = useIsFocused();
   const [isFullScreen, setIsFullScreen] = useState(false);
   const eye = useEyeOpenness(isFocused);
+  const soundEnabled = useSettingsStore((s) => s.soundEnabled);
+  const hapticsEnabled = useSettingsStore((s) => s.hapticsEnabled);
 
   useEffect(() => {
     if (eye.calibrationStage === 'completed' && eye.completedSummary) {
+      triggerGameCompleteFeedback({ soundEnabled, hapticsEnabled });
       navigation.replace('EyeOpennessResult', {
         summary: eye.completedSummary,
       });
     }
-  }, [eye.calibrationStage, eye.completedSummary, navigation]);
+  }, [
+    eye.calibrationStage,
+    eye.completedSummary,
+    hapticsEnabled,
+    navigation,
+    soundEnabled,
+  ]);
 
   const hasPermission = eye.permissionStatus === 'granted';
   const prompt = getCalibrationPrompt(eye.calibrationStage);

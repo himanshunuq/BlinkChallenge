@@ -12,12 +12,15 @@ import { appColors } from '../constants/appColors';
 import { useGameStore } from '../store/gameStore';
 import { useSettingsStore } from '../store/settingsStore';
 import type { RootStackParamList } from '../types';
+import { useResponsiveLayout } from '../utils/responsive';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
 export const SplashScreen: React.FC<Props> = ({ navigation }) => {
+  const layout = useResponsiveLayout();
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(0.88)).current;
+  const scaleAnim = useRef(new Animated.Value(0.9)).current;
+  const blinkScaleY = useRef(new Animated.Value(1)).current;
 
   const loadSettings = useSettingsStore((s) => s.loadSettings);
   const hydrateData = useGameStore((s) => s.hydrateData);
@@ -28,12 +31,26 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 500,
+        duration: 400,
         useNativeDriver: true,
       }),
       Animated.spring(scaleAnim, {
         toValue: 1,
-        friction: 6,
+        friction: 7,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    Animated.sequence([
+      Animated.delay(250),
+      Animated.timing(blinkScaleY, {
+        toValue: 0.12,
+        duration: 90,
+        useNativeDriver: true,
+      }),
+      Animated.timing(blinkScaleY, {
+        toValue: 1,
+        duration: 120,
         useNativeDriver: true,
       }),
     ]).start();
@@ -48,9 +65,13 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
 
       navTimer = setTimeout(() => {
         if (isMounted) {
-          navigation.replace('Home');
+          if (!settings.hasSeenTutorial) {
+            navigation.replace('Tutorial');
+          } else {
+            navigation.replace('Home');
+          }
         }
-      }, 450);
+      }, 650);
     };
 
     init();
@@ -62,6 +83,7 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
       }
     };
   }, [
+    blinkScaleY,
     fadeAnim,
     hydrateData,
     loadSettings,
@@ -80,17 +102,36 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
         ]}
       >
         <View style={styles.logoRing}>
-          <View style={styles.eyeOuter}>
-            <View style={styles.eyeIris} />
-          </View>
+          <Animated.View
+            style={[styles.eyeOuter, { transform: [{ scaleY: blinkScaleY }] }]}
+          >
+            <View style={styles.eyeIris}>
+              <View style={styles.eyePupil} />
+            </View>
+          </Animated.View>
         </View>
-        <Text style={styles.title}>BLINK CHALLENGE</Text>
-        <Text style={styles.subtitle}>On-Device AI Reflex Game</Text>
+
+        <Text style={[styles.title, { fontSize: layout.font(28) }]}>
+          Blink Challenge
+        </Text>
+        <Text style={[styles.subtitle, { fontSize: layout.font(14) }]}>
+          Eye Reflex & Vision Suite
+        </Text>
+
+        <View style={styles.pillRow}>
+          {['Blink Game', 'Openness', 'Eye Shape', 'Gaze'].map((item) => (
+            <View key={item} style={styles.featurePill}>
+              <Text style={styles.featurePillText}>{item}</Text>
+            </View>
+          ))}
+        </View>
       </Animated.View>
 
       <View style={styles.footer}>
         <ActivityIndicator size="small" color={appColors.primary} />
-        <Text style={styles.loadingText}>Initializing offline ML engine...</Text>
+        <Text style={styles.loadingText}>
+          100% On-Device · Offline Ready
+        </Text>
       </View>
     </SafeAreaView>
   );
@@ -106,6 +147,7 @@ const styles = StyleSheet.create({
   },
   brandBlock: {
     alignItems: 'center',
+    gap: 10,
   },
   logoRing: {
     width: 108,
@@ -116,44 +158,71 @@ const styles = StyleSheet.create({
     borderColor: appColors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 24,
+    marginBottom: 12,
   },
   eyeOuter: {
-    width: 64,
+    width: 66,
     height: 36,
     borderRadius: 24,
     borderWidth: 3,
     borderColor: appColors.textPrimary,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: appColors.surface,
   },
   eyeIris: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: appColors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  eyePupil: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: appColors.background,
   },
   title: {
-    fontSize: 28,
     fontWeight: '900',
     color: appColors.textPrimary,
-    letterSpacing: 2.5,
+    letterSpacing: 0.6,
   },
   subtitle: {
-    fontSize: 14,
     color: appColors.textSecondary,
-    marginTop: 8,
-    letterSpacing: 0.6,
+    fontWeight: '600',
+  },
+  pillRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 10,
+  },
+  featurePill: {
+    backgroundColor: appColors.surface,
+    borderWidth: 1,
+    borderColor: appColors.surfaceBorder,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+  },
+  featurePillText: {
+    color: appColors.textSecondary,
+    fontSize: 11,
+    fontWeight: '700',
   },
   footer: {
     position: 'absolute',
-    bottom: 48,
+    bottom: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
   loadingText: {
     color: appColors.textMuted,
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: '600',
   },
 });

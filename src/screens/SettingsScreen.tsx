@@ -169,6 +169,13 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
             Version {GAME_CONFIG.appVersion} · React Native + Kotlin + CameraX + On-Device ML Kit
           </Text>
           <GameButton
+            title="Open Quick Tutorial"
+            variant="secondary"
+            onPress={() =>
+              navigation.navigate('Tutorial', { fromSettings: true })
+            }
+          />
+          <GameButton
             title="Clear Game History"
             variant="danger"
             onPress={handleClearHistory}

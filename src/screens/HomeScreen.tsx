@@ -17,10 +17,12 @@ import { GAME_CONFIG, PRESET_DURATIONS_SECONDS } from '../constants/gameConfig';
 import { validateDurationSeconds } from '../features/game/scoreCalculator';
 import { useGameStore } from '../store/gameStore';
 import type { RootStackParamList } from '../types';
+import { useResponsiveLayout } from '../utils/responsive';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
 export const HomeScreen: React.FC<Props> = ({ navigation }) => {
+  const layout = useResponsiveLayout();
   const cameraFacing = useGameStore((s) => s.cameraFacing);
   const selectedDuration = useGameStore((s) => s.selectedDuration);
   const bestScore = useGameStore((s) => s.bestScore);
@@ -55,15 +57,28 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { maxWidth: layout.maxContentWidth, alignSelf: 'center', width: '100%' },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <View>
-            <Text style={styles.brandKicker}>ON-DEVICE AI GAME</Text>
-            <Text style={styles.title}>Blink Challenge</Text>
+          <View style={styles.headerTitleWrap}>
+            <Text style={styles.brandKicker}>EYE REFLEX & VISION SUITE</Text>
+            <Text style={[styles.title, { fontSize: layout.font(26) }]}>
+              Blink Challenge
+            </Text>
           </View>
           <View style={styles.topActions}>
+            <Pressable
+              onPress={() =>
+                navigation.navigate('Tutorial', { fromSettings: true })
+              }
+              style={styles.iconChip}
+            >
+              <Text style={styles.iconChipText}>Guide</Text>
+            </Pressable>
             <Pressable
               onPress={() => navigation.navigate('History')}
               style={styles.iconChip}
@@ -165,7 +180,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           ]}
         >
           <View style={styles.featureHeader}>
-            <Text style={styles.featureBadge}>LIVE MEASUREMENT</Text>
+            <Text style={styles.featureBadge}>LIVE SYMMETRY</Text>
             <Text style={styles.featureArrow}>→</Text>
           </View>
           <Text style={styles.featureTitle}>Eye Openness Test</Text>
@@ -182,12 +197,14 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           ]}
         >
           <View style={styles.featureHeader}>
-            <Text style={styles.featureBadge}>ON-DEVICE GEOMETRY</Text>
+            <Text style={[styles.featureBadge, styles.shapeBadge]}>
+              PHOTO GUIDE
+            </Text>
             <Text style={styles.featureArrow}>→</Text>
           </View>
-          <Text style={styles.featureTitle}>AI Eye Shape Analyzer</Text>
+          <Text style={styles.featureTitle}>Eye Shape Analyzer</Text>
           <Text style={styles.featureSubtitle}>
-            Capture a neutral front-facing photo to analyze observable eye shape traits and explore all 8 eye categories.
+            Capture a neutral front-facing photo to inspect eye proportions, tilt, and what your shape indicates.
           </Text>
         </Pressable>
 
@@ -199,7 +216,9 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           ]}
         >
           <View style={styles.featureHeader}>
-            <Text style={styles.featureBadge}>REAL-TIME IRIS TRACKING</Text>
+            <Text style={[styles.featureBadge, styles.gazeBadge]}>
+              FOCUS TRACKER
+            </Text>
             <Text style={styles.featureArrow}>→</Text>
           </View>
           <Text style={styles.featureTitle}>Eye Gaze Tracking</Text>
@@ -287,12 +306,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
+  },
+  headerTitleWrap: {
+    flex: 1,
   },
   brandKicker: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
     color: appColors.primary,
-    letterSpacing: 1.8,
+    letterSpacing: 1.4,
   },
   title: {
     fontSize: 28,
@@ -416,6 +439,12 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: appColors.secondary,
     letterSpacing: 1.4,
+  },
+  shapeBadge: {
+    color: appColors.accentWarm,
+  },
+  gazeBadge: {
+    color: appColors.primary,
   },
   featureArrow: {
     fontSize: 18,
